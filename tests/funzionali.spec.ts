@@ -249,3 +249,37 @@ test.describe('Dati strutturati', () => {
     }
   });
 });
+
+test.describe('Indicizzazione', () => {
+  const CANONICAL: Record<string, string> = {
+    '/': 'https://doppionodotappeti.it/',
+    '/index.html': 'https://doppionodotappeti.it/',
+    '/policy.html': 'https://doppionodotappeti.it/policy.html',
+  };
+  for (const [path, url] of Object.entries(CANONICAL)) {
+    test(`${path} dichiara l'URL canonico ${url}`, async ({ page, issues }) => {
+      await openPage(page, path);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+    });
+  }
+
+  test('robots.txt permette tutto e indica la sitemap', async ({ request }) => {
+    const res = await request.get('/robots.txt');
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    expect(body).toMatch(/^User-agent: \*$/m);
+    expect(body).not.toMatch(/^Disallow: \/\s*$/m);
+    expect(body).toContain('Sitemap: https://doppionodotappeti.it/sitemap.xml');
+  });
+
+  test('sitemap.xml elenca solo pagine che esistono e sono canoniche', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    const locs = [...(await res.text()).matchAll(/<loc>(.+?)<\/loc>/g)].map(m => m[1]);
+    expect(locs.sort()).toEqual(['https://doppionodotappeti.it/', 'https://doppionodotappeti.it/policy.html']);
+    for (const loc of locs) {
+      const r = await request.get(new URL(loc).pathname);
+      expect(r.status(), loc).toBe(200);
+    }
+  });
+});
