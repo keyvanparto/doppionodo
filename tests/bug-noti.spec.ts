@@ -19,14 +19,5 @@ test.describe('Bug noti', () => {
     });
   }
 
-  test('viene caricata una sola versione di Bootstrap e di jQuery', async ({ page, issues }) => {
-    test.fail(true, 'Oggi la pagina carica Bootstrap 5.3.0-alpha1 + 4.0.0 e jQuery 3.6.0 + 3.2.1');
-    await openPage(page, '/');
-    const srcs = await page.locator('script[src]').evaluateAll(s => s.map(x => x.getAttribute('src')!));
-    const bootstrapVersions = new Set(srcs.filter(s => /bootstrap/.test(s)).map(s => s.match(/bootstrap@([\d.]+[^/]*)/)?.[1]));
-    const jqueryFiles = srcs.filter(s => /jquery/.test(s));
-    expect([...bootstrapVersions]).toHaveLength(1);
-    expect(jqueryFiles.length).toBeLessThanOrEqual(1);
-  });
 
 });

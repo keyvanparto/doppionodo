@@ -289,3 +289,29 @@ test('il file di verifica di Google Search Console è pubblicato (non va mai can
   expect(res.status()).toBe(200);
   expect(await res.text()).toContain('google-site-verification: google882002287422c3d5.html');
 });
+
+test.describe('Librerie', () => {
+  for (const path of ['/', '/policy.html']) {
+    test(`${path}: un solo Bootstrap 5 servito dal sito, niente jQuery né Popper separato`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const srcs = await page.locator('script[src]').evaluateAll(s => s.map(x => x.getAttribute('src')!));
+      const css = await page.locator('link[rel="stylesheet"]').evaluateAll(l => l.map(x => x.getAttribute('href')!));
+      expect(srcs.filter(s => /jquery|popper/i.test(s)), 'jQuery/Popper').toEqual([]);
+      expect(srcs.filter(s => /bootstrap/.test(s)).length, 'script Bootstrap').toBeLessThanOrEqual(1);
+      expect(css.filter(h => /bootstrap/.test(h)), 'CSS Bootstrap').toEqual(['vendor/bootstrap-5.3.9/bootstrap.min.css']);
+      expect([...srcs, ...css].filter(u => /cdn\.jsdelivr|code\.jquery/.test(u)), 'librerie da CDN').toEqual([]);
+      expect(await page.evaluate(() => typeof (window as any).jQuery), 'window.jQuery').toBe('undefined');
+    });
+  }
+
+  test('le frecce della tastiera cambiano slide del carosello', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const active = () => page.locator('#carouselExampleFade .carousel-item.active');
+    await expect(active()).toHaveClass(/first/);
+    await page.keyboard.press('ArrowRight');
+    await expect(active()).toHaveClass(/second/);
+    await page.keyboard.press('ArrowLeft');
+    await expect(active()).toHaveClass(/first/);
+    expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
+  });
+});

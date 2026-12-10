@@ -1,6 +1,6 @@
 // Fixture comune a tutti i test.
 //
-// Per default le librerie esterne (Bootstrap, jQuery, Popper, Font Awesome)
+// Per default le librerie esterne ancora su CDN (Font Awesome)
 // vengono servite dalle copie npm in node_modules: stessi byte delle CDN
 // (gli hash SRI coincidono), ma i test non dipendono dalla rete.
 // Google Fonts viene sostituito da un CSS vuoto (font di sistema).
@@ -14,12 +14,6 @@ import { join } from 'node:path';
 const NM = join(__dirname, '..', 'node_modules');
 
 const VENDOR: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
-  [/cdn\.jsdelivr\.net\/npm\/bootstrap@5\.3\.0-alpha1\/(.+)$/, m => join(NM, 'bootstrap5a1', m[1])],
-  [/cdn\.jsdelivr\.net\/npm\/bootstrap@4\.0\.0\/(.+)$/, m => join(NM, 'bootstrap4', m[1])],
-  [/cdn\.jsdelivr\.net\/npm\/@popperjs\/core@2\.11\.6\/(.+)$/, m => join(NM, '@popperjs', 'core', m[1])],
-  [/cdn\.jsdelivr\.net\/npm\/popper\.js@1\.12\.9\/(.+)$/, m => join(NM, 'popper1', m[1])],
-  [/code\.jquery\.com\/jquery-3\.6\.0\.min\.js$/, () => join(NM, 'jquery360', 'dist', 'jquery.min.js')],
-  [/code\.jquery\.com\/jquery-3\.2\.1\.slim\.min\.js$/, () => join(NM, 'jquery321', 'dist', 'jquery.slim.min.js')],
   [/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/6\.2\.0\/(.+)$/, m => join(NM, '@fortawesome', 'fontawesome-free', m[1])],
 ];
 

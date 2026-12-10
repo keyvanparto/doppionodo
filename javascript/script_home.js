@@ -1,10 +1,12 @@
 
+  // Frecce della tastiera per il carosello (API di Bootstrap 5, senza jQuery)
   document.onkeydown = function(e) {
+    var carousel = bootstrap.Carousel.getOrCreateInstance(document.getElementById("carouselExampleFade"));
     if(e.key == 'ArrowLeft') {
-      $("#carouselExampleFade").carousel("prev");
+      carousel.prev();
     }
     else if(e.key == 'ArrowRight') {
-      $("#carouselExampleFade").carousel("next");
+      carousel.next();
     }
   }
 
