@@ -5,7 +5,7 @@ import { test, expect, openPage } from './fixtures';
 const PAGES = ['/', '/index.html', '/policy.html'];
 
 // Link interni rotti già noti (vedi bug-noti.spec.ts). Quando li correggi, toglili da qui.
-const KNOWN_BROKEN_LINKS = ['#dove_siamo', '#contatti'];
+const KNOWN_BROKEN_LINKS: string[] = [];
 
 test.describe('Caricamento pagine', () => {
   for (const path of PAGES) {
@@ -189,4 +189,63 @@ test.describe('Residui del progetto universitario', () => {
       expect(res.status()).toBe(404);
     });
   }
+});
+
+test.describe('Dove siamo e contatti', () => {
+  test('la home mostra indirizzo, orari e contatti cliccabili', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const sezione = page.locator('#dove_siamo');
+    await expect(sezione).toContainText("Via Ippolito d'Aste, 26/R");
+    await expect(sezione).toContainText('Martedì – sabato');
+    await expect(sezione).toContainText('10:00 – 18:00');
+    await expect(sezione.locator('a[href="tel:+390103728283"]')).toBeVisible();
+    await expect(sezione.locator('a[href="tel:+393472603538"]')).toBeVisible();
+    await expect(sezione.locator('a[href="mailto:doppionodo.tappeti@gmail.com"]')).toBeVisible();
+    await expect(sezione.getByRole('link', { name: 'Apri in Google Maps' })).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+    await expect(page.locator('#contatti')).toBeVisible();
+  });
+
+  for (const [name, id] of [['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
+    test(`il click su "${name}" porta alla sezione senza coprirla con la navbar`, async ({ page, issues, isMobile }) => {
+      await openPage(page, '/');
+      if (isMobile) await page.locator('label.menu-btn i').click();
+      await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
+      await page.waitForTimeout(1000); // scorrimento animato
+      const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
+      const top = await page.locator(`#${id}`).evaluate(e => e.getBoundingClientRect().top);
+      expect(top).toBeGreaterThanOrEqual(navBottom);
+      await expect(page.locator(`#${id}`)).toBeInViewport();
+    });
+  }
+
+  test('dalla policy "Dove siamo" apre la sezione nella home', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/policy.html');
+    if (isMobile) await page.locator('label.menu-btn i').click();
+    await page.locator('nav ul').getByRole('link', { name: 'Dove siamo', exact: true }).click();
+    await expect(page).toHaveURL(/index\.html#dove_siamo$/);
+    await expect(page.locator('#dove_siamo')).toBeInViewport();
+  });
+});
+
+test.describe('Dati strutturati', () => {
+  test('la home ha un JSON-LD Store coerente con la scheda Google', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const raw = await page.locator('script[type="application/ld+json"]').textContent();
+    const data = JSON.parse(raw!); // fallisce se il JSON non è valido
+    expect(data['@type']).toBe('Store');
+    expect(data.name).toBe('Doppio Nodo Tappeti pregiati');
+    expect(data.url).toBe('https://doppionodotappeti.it/');
+    expect(data.telephone).toBe('+39 347 260 3538');
+    expect(data.address.streetAddress).toBe("Via Ippolito d'Aste, 26/R");
+    expect(data.address.postalCode).toBe('16121');
+    expect(data.hasMap).toBe('https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+    expect(data.geo.latitude).toBeCloseTo(44.4032, 3);
+    expect(data.geo.longitude).toBeCloseTo(8.9412, 3);
+    expect(data.openingHoursSpecification[0].dayOfWeek).toEqual(['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+    // le immagini citate devono esistere davvero
+    for (const url of [data.logo, data.image]) {
+      const res = await page.request.get(new URL(url).pathname);
+      expect(res.status(), url).toBe(200);
+    }
+  });
 });

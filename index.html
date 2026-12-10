@@ -29,6 +29,53 @@
   <link rel="stylesheet" href="css/style_footer.css">
     <link rel="stylesheet" href="css/style_home.css">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "@id": "https://doppionodotappeti.it/#negozio",
+    "name": "Doppio Nodo Tappeti pregiati",
+    "legalName": "Doppio Nodo di Parto Fathali",
+    "vatID": "IT03296200102",
+    "description": "Negozio di tappeti persiani e caucasici a Genova: vendita, restauro e lavaggio di tappeti.",
+    "url": "https://doppionodotappeti.it/",
+    "logo": "https://doppionodotappeti.it/images/logo.png",
+    "image": "https://doppionodotappeti.it/images/sliding_images/negozio_fuori.jpg",
+    "telephone": "+39 347 260 3538",
+    "email": "doppionodo.tappeti@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Via Ippolito d'Aste, 26/R",
+      "postalCode": "16121",
+      "addressLocality": "Genova",
+      "addressRegion": "GE",
+      "addressCountry": "IT"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "10:00",
+        "closes": "18:00"
+      }
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+39 010 372 8283",
+      "contactType": "customer service",
+      "availableLanguage": "Italian"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 44.4031694,
+      "longitude": 8.9412226
+    },
+    "hasMap": "https://maps.app.goo.gl/56WNiNqkpHKAGqkCA",
+    "sameAs": ["https://maps.app.goo.gl/56WNiNqkpHKAGqkCA"],
+    "areaServed": { "@type": "City", "name": "Genova" }
+  }
+  </script>
+
   </head>
 
   <body>
@@ -57,7 +104,7 @@
         <li><a href="index.html#chi-siamo" id="link-chi-siamo">Chi siamo</a></li>
         <li><a href="index.html#restauro" id="link-restauro">Restauro</a></li>
         <li><a href="index.html#lavaggio" id="link-lavaggio">Lavaggio</a></li>
-        <li><a href="#dove_siamo" id="link-dove-siamo">Dove siamo</a>
+        <li><a href="#dove_siamo" id="link-dove-siamo">Dove siamo</a></li>
         <li><a href="#contatti" id="link-contatti">Contatti</a></li>
       </ul>
     
@@ -221,6 +268,36 @@
 
         <br>
         <br>
+
+        <hr>
+        <section id="dove_siamo" class="dove-siamo" aria-labelledby="titolo-dove-siamo">
+          <h2 id="titolo-dove-siamo" class="titolo-sezione">Dove siamo</h2>
+          <div class="contatti-griglia">
+            <div class="contatti-blocco">
+              <h3>Indirizzo</h3>
+              <address>
+                Via Ippolito d'Aste, 26/R<br>
+                16121 Genova (GE)<br>
+                <a href="https://maps.app.goo.gl/56WNiNqkpHKAGqkCA" target="_blank" rel="noopener">Apri in Google Maps</a>
+              </address>
+            </div>
+            <div class="contatti-blocco">
+              <h3>Orari</h3>
+              <dl class="orari">
+                <dt>Martedì – sabato</dt><dd>10:00 – 18:00</dd>
+                <dt>Domenica e lunedì</dt><dd>Chiuso</dd>
+              </dl>
+            </div>
+            <div class="contatti-blocco" id="contatti">
+              <h3>Contatti</h3>
+              <address>
+                Tel: <a href="tel:+390103728283">010 372 8283</a><br>
+                Cell: <a href="tel:+393472603538">347 260 3538</a><br>
+                <a href="mailto:doppionodo.tappeti@gmail.com">doppionodo.tappeti<wbr>@gmail.com</a>
+              </address>
+            </div>
+          </div>
+        </section>
 
       </div>
     </div>

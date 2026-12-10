@@ -5,13 +5,6 @@
 import { test, expect, openPage } from './fixtures';
 
 test.describe('Bug noti', () => {
-  test('esistono le sezioni "Dove siamo" e "Contatti" puntate dal menu', async ({ page, issues }) => {
-    test.fail(true, 'Nella home non esistono #dove_siamo e #contatti');
-    await openPage(page, '/');
-    await expect(page.locator('#dove_siamo')).toHaveCount(1);
-    await expect(page.locator('#contatti')).toHaveCount(1);
-  });
-
   for (const name of ['Restauro', 'Lavaggio']) {
     test(`il click su "${name}" non lascia il titolo sotto la navbar fissa`, async ({ page, issues, isMobile }) => {
       test.fail(true, 'script_navbar.js controlla il percorso /doppionodo/index.html, che sul dominio non esiste; solo #chi-siamo ha scroll-margin-top nel CSS');

@@ -2,13 +2,7 @@
 function scrollToTarget(targetId) {
   const targetElement = document.getElementById(targetId);
 
-  if (targetId === "dove_siamo" || targetId === "contatti") {
-    // Scrolla al fondo della pagina
-    window.scrollTo({
-      top: document.body.scrollHeight,
-      behavior: "smooth"
-    });
-  } else if (targetElement) {
+  if (targetElement) {
     // Calcola l'offset e scrolla alla sezione target
     const offsetPosition = targetElement.offsetTop - 90; // Adjust for navbar height
     window.scrollTo({
@@ -62,15 +56,17 @@ if (window.location.pathname == '/doppionodo/policy.html') {
   });
 }
 
-document.getElementById('link-dove-siamo').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('dove_siamo');
+// "Dove siamo" e "Contatti": se la sezione è in questa pagina scorre con l'offset
+// della navbar, altrimenti (dalla policy) lascia aprire index.html#...
+['dove_siamo', 'contatti'].forEach(function(targetId) {
+  var link = document.getElementById(targetId === 'dove_siamo' ? 'link-dove-siamo' : 'link-contatti');
+  link.addEventListener('click', function(event) {
+    if (document.getElementById(targetId)) {
+      event.preventDefault();
+      scrollToTarget(targetId);
+    }
   });
-
-  document.getElementById('link-contatti').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('contatti');
-  });
+});
 
 // Gestisce l'attivazione del link attuale nel menu
 function activateCurrentLink() {

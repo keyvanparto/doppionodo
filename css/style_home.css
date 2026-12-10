@@ -324,3 +324,72 @@ hr { display: block; height: 30px;
   }
 
 }
+
+/* Sezione "Dove siamo" e "Contatti" */
+#dove_siamo, #contatti {
+  scroll-margin-top: 100px;
+}
+
+.titolo-sezione {
+  font-size: 3rem;
+  font-weight: bold;
+  padding-top: 1%;
+  margin-bottom: 40px;
+}
+
+.contatti-griglia {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px 80px;
+  padding: 0 10%;
+}
+
+.contatti-blocco {
+  text-align: center;
+  min-width: 220px;
+}
+
+.contatti-blocco h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+
+/* la regola globale * { font-family } va sovrascritta anche sui figli (link, dt, dd) */
+.contatti-blocco address *,
+.contatti-blocco dl * {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.contatti-blocco address,
+.contatti-blocco dl {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5em;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.contatti-blocco a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.orari dt {
+  font-weight: normal;
+}
+
+@media (max-width: 500px) {
+  .contatti-blocco address,
+  .contatti-blocco dl {
+    font-size: 1.25em;
+  }
+}
+
+.orari dd {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
