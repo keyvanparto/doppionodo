@@ -315,3 +315,19 @@ test.describe('Librerie', () => {
     expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
   });
 });
+
+test.describe('Font', () => {
+  for (const path of ['/', '/policy.html', '/pagina-che-non-esiste']) {
+    test(`${path}: i font sono serviti dal sito, non da Google`, async ({ page, issues }) => {
+      const esterni: string[] = [];
+      page.on('request', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) esterni.push(r.url()); });
+      await page.goto(path);
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
+      expect(esterni, 'richieste a Google Fonts').toEqual([]);
+      const caricati = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')));
+      const attesi = path === '/pagina-che-non-esiste' ? ['Nunito Sans'] : ['Philosopher', 'Cormorant Garamond'];
+      for (const f of attesi) expect(caricati, f).toContain(f);
+    });
+  }
+});

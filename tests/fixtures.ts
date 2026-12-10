@@ -3,7 +3,8 @@
 // Per default le librerie esterne ancora su CDN (Font Awesome)
 // vengono servite dalle copie npm in node_modules: stessi byte delle CDN
 // (gli hash SRI coincidono), ma i test non dipendono dalla rete.
-// Google Fonts viene sostituito da un CSS vuoto (font di sistema).
+// I font sono serviti dal sito (/fonts). Se una pagina chiedesse ancora Google Fonts,
+// riceverebbe un CSS vuoto (e il test "i font sono serviti dal sito" fallirebbe).
 // Con LIVE_CDN=1 i test usano invece le CDN vere.
 //
 // La fixture raccoglie anche errori JS, errori in console e richieste fallite.
