@@ -111,6 +111,21 @@ input[type="checkbox"] {
   display: none;
 }
 
+/* Icone SVG dell'hamburger (al posto di Font Awesome): stesse misure del font a 22px */
+.icona-menu svg {
+  height: 1em;
+  vertical-align: top;
+}
+
+.icona-apri {
+  width: 0.875em;
+}
+
+.icona-chiudi {
+  width: 0.625em;
+  display: none;
+}
+
 .fa-solid {
   color: #434343;
   margin-left: 6px;
@@ -278,8 +293,12 @@ input[type="checkbox"] {
     display: none;   
   }
 
-  #click:checked ~ .menu-btn i:before{
-    content: "\f00d";
+  #click:checked ~ .menu-btn .icona-apri{
+    display: none;
+  }
+
+  #click:checked ~ .menu-btn .icona-chiudi{
+    display: inline-block;
     position: sticky;
     margin-left: 50%;
   }

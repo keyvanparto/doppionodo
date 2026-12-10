@@ -299,7 +299,7 @@ test.describe('Librerie', () => {
       expect(srcs.filter(s => /jquery|popper/i.test(s)), 'jQuery/Popper').toEqual([]);
       expect(srcs.filter(s => /bootstrap/.test(s)).length, 'script Bootstrap').toBeLessThanOrEqual(1);
       expect(css.filter(h => /bootstrap/.test(h)), 'CSS Bootstrap').toEqual(['vendor/bootstrap-5.3.9/bootstrap.min.css']);
-      expect([...srcs, ...css].filter(u => /cdn\.jsdelivr|code\.jquery/.test(u)), 'librerie da CDN').toEqual([]);
+      expect([...srcs, ...css].filter(u => /^(https?:)?\/\//.test(u)), 'script e CSS da server esterni').toEqual([]);
       expect(await page.evaluate(() => typeof (window as any).jQuery), 'window.jQuery').toBe('undefined');
     });
   }
@@ -330,4 +330,18 @@ test.describe('Font', () => {
       for (const f of attesi) expect(caricati, f).toContain(f);
     });
   }
+});
+
+test('l\'icona del menu passa da hamburger a X e ritorno', async ({ page, issues, isMobile }) => {
+  test.skip(!isMobile, 'su desktop a 1440 px il menu è sempre visibile');
+  await openPage(page, '/');
+  const apri = page.locator('label.menu-btn .icona-apri');
+  const chiudi = page.locator('label.menu-btn .icona-chiudi');
+  await expect(apri).toBeVisible();
+  await expect(chiudi).toBeHidden();
+  await page.locator('label.menu-btn i').click();
+  await expect(apri).toBeHidden();
+  await expect(chiudi).toBeVisible();
+  await page.locator('label.menu-btn i').click();
+  await expect(apri).toBeVisible();
 });

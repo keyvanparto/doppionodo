@@ -1,8 +1,9 @@
 // Fixture comune a tutti i test.
 //
-// Per default le librerie esterne ancora su CDN (Font Awesome)
-// vengono servite dalle copie npm in node_modules: stessi byte delle CDN
-// (gli hash SRI coincidono), ma i test non dipendono dalla rete.
+// Oggi il sito non usa più librerie da CDN: tutto è servito da /vendor e /fonts.
+// Se in futuro se ne aggiunge una, va mappata in VENDOR: nei test verrà servita dalla
+// copia npm in node_modules (stessi byte della CDN), così i test non dipendono dalla rete.
+// Qualunque richiesta esterna non mappata viene bloccata e conta come errore.
 // I font sono serviti dal sito (/fonts). Se una pagina chiedesse ancora Google Fonts,
 // riceverebbe un CSS vuoto (e il test "i font sono serviti dal sito" fallirebbe).
 // Con LIVE_CDN=1 i test usano invece le CDN vere.
@@ -15,7 +16,6 @@ import { join } from 'node:path';
 const NM = join(__dirname, '..', 'node_modules');
 
 const VENDOR: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
-  [/cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome\/6\.2\.0\/(.+)$/, m => join(NM, '@fortawesome', 'fontawesome-free', m[1])],
 ];
 
 const TYPES: Record<string, string> = {
