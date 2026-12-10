@@ -283,3 +283,9 @@ test.describe('Indicizzazione', () => {
     }
   });
 });
+
+test('il file di verifica di Google Search Console è pubblicato (non va mai cancellato)', async ({ request }) => {
+  const res = await request.get('/google882002287422c3d5.html');
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain('google-site-verification: google882002287422c3d5.html');
+});
