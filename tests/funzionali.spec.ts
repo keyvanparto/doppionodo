@@ -1,0 +1,166 @@
+// Test funzionali: descrivono come il sito DEVE comportarsi.
+// Devono passare sempre: se uno diventa rosso dopo una modifica, qualcosa si è rotto.
+import { test, expect, openPage } from './fixtures';
+
+const PAGES = ['/', '/index.html', '/policy.html'];
+
+// Link interni rotti già noti (vedi bug-noti.spec.ts). Quando li correggi, toglili da qui.
+const KNOWN_BROKEN_LINKS = ['#dove_siamo', '#contatti'];
+
+test.describe('Caricamento pagine', () => {
+  for (const path of PAGES) {
+    test(`${path} si carica senza errori`, async ({ page, issues }) => {
+      const response = await openPage(page, path);
+      expect(response?.status(), 'stato HTTP').toBe(200);
+      await expect(page).toHaveTitle(/Doppio Nodo/);
+      expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
+      expect(issues.consoleErrors, 'errori in console').toEqual([]);
+      expect(issues.failedRequests, 'risorse non caricate').toEqual([]);
+    });
+  }
+});
+
+test.describe('Contenuti essenziali', () => {
+  test('la home ha tutte le sezioni', async ({ page, issues }) => {
+    await openPage(page, '/');
+    await expect(page.locator('#chi-siamo')).toContainText('Chi siamo');
+    await expect(page.locator('#servizi')).toContainText('servizi');
+    await expect(page.locator('#restauro')).toContainText('Restauro');
+    await expect(page.locator('#lavaggio')).toContainText('Lavaggio');
+    await expect(page.getByText('Ali Parto')).toBeVisible();
+  });
+
+  for (const path of PAGES) {
+    test(`${path}: il footer riporta indirizzo, telefono e P.IVA`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const footer = page.locator('footer');
+      await expect(footer).toContainText("Via Ippolito d'Aste");
+      await expect(footer).toContainText('0103728283');
+      await expect(footer).toContainText('doppionodo.tappeti@gmail.com');
+      await expect(footer).toContainText('03296200102');
+    });
+  }
+
+  test('la policy ha privacy e cookie', async ({ page, issues }) => {
+    await openPage(page, '/policy.html');
+    await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible();
+    await expect(page.locator('#cookie')).toContainText('Cookie Policy');
+  });
+});
+
+test.describe('Link', () => {
+  for (const path of ['/', '/policy.html']) {
+    test(`${path}: tutti i link interni portano a una pagina e a una sezione esistenti`, async ({ page, issues, request }) => {
+      await openPage(page, path);
+      const hrefs = await page.locator('a[href]').evaluateAll(as => as.map(a => a.getAttribute('href')!));
+      const internal = [...new Set(hrefs)].filter(h => !/^(https?:|mailto:|tel:)/.test(h));
+      expect(internal.length).toBeGreaterThan(0);
+
+      const broken: string[] = [];
+      for (const href of internal) {
+        if (KNOWN_BROKEN_LINKS.includes(href)) continue;
+        const target = new URL(href, page.url());
+        const res = await request.get(target.pathname);
+        if (res.status() !== 200) { broken.push(`${href} -> HTTP ${res.status()}`); continue; }
+        if (target.hash) {
+          const id = decodeURIComponent(target.hash.slice(1));
+          const html = await res.text();
+          if (!html.includes(`id="${id}"`)) broken.push(`${href} -> manca l'elemento #${id}`);
+        }
+      }
+      expect(broken, 'link rotti').toEqual([]);
+    });
+  }
+});
+
+test.describe('Navigazione', () => {
+  test('tutte le voci di menu sono raggiungibili', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/');
+    if (isMobile || (page.viewportSize()?.width ?? 0) < 1440) {
+      await page.locator('label.menu-btn i').click();
+    }
+    for (const name of ['Home', 'Chi siamo', 'Restauro', 'Lavaggio', 'Dove siamo', 'Contatti']) {
+      await expect(page.locator('nav ul').getByRole('link', { name, exact: true })).toBeVisible();
+    }
+  });
+
+  test('su mobile il menu si apre e si richiude dopo il click su una voce', async ({ page, issues, isMobile }) => {
+    test.skip(!isMobile, 'solo mobile');
+    await openPage(page, '/');
+    const menu = page.locator('nav ul');
+    await expect(menu).not.toBeInViewport();
+    await page.locator('label.menu-btn i').click();
+    await expect(page.locator('#click')).toBeChecked();
+    await expect(menu).toBeInViewport();
+    await menu.getByRole('link', { name: 'Restauro' }).click();
+    await expect(page.locator('#click')).not.toBeChecked();
+    await expect(page.locator('#restauro')).toBeInViewport();
+  });
+
+  test('il click su "Chi siamo" porta al titolo senza coprirlo con la navbar', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/index.html');
+    if (isMobile) await page.locator('label.menu-btn i').click();
+    await page.locator('nav ul').getByRole('link', { name: 'Chi siamo', exact: true }).click();
+    await page.waitForTimeout(1000); // scorrimento animato
+    const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
+    const titleTop = await page.locator('#chi-siamo').evaluate(h => h.getBoundingClientRect().top);
+    expect(titleTop).toBeGreaterThanOrEqual(navBottom);
+    await expect(page.locator('#chi-siamo')).toBeInViewport();
+  });
+
+  test('dalla policy si torna alle sezioni della home', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/policy.html');
+    if (isMobile) await page.locator('label.menu-btn i').click();
+    await page.locator('nav ul').getByRole('link', { name: 'Lavaggio' }).click();
+    await expect(page).toHaveURL(/index\.html#lavaggio$/);
+    await expect(page.locator('#lavaggio')).toBeInViewport();
+  });
+});
+
+test.describe('Carosello', () => {
+  test('ha 3 slide e i pulsanti avanti/indietro funzionano', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const carousel = page.locator('#carouselExampleFade');
+    await expect(carousel.locator('.carousel-item')).toHaveCount(3);
+    // ferma lo scorrimento automatico per un test deterministico
+    await carousel.hover();
+    const active = carousel.locator('.carousel-item.active');
+    const first = await active.getAttribute('class');
+
+    await carousel.locator('.carousel-control-next').click();
+    await expect(active).not.toHaveClass(first!);
+    await expect(carousel.locator('.carousel-item.active')).toHaveCount(1);
+
+    await carousel.locator('.carousel-control-prev').click();
+    await expect(carousel.locator('.carousel-item.active')).toHaveCount(1);
+  });
+
+  test('il testo della prima slide compare', async ({ page, issues }) => {
+    await openPage(page, '/');
+    await expect(page.locator('#text1')).toHaveCSS('opacity', '1', { timeout: 5000 });
+  });
+});
+
+test.describe('Immagini', () => {
+  for (const path of PAGES) {
+    test(`${path}: tutte le immagini si caricano e hanno un testo alternativo`, async ({ page, issues }) => {
+      await openPage(page, path);
+      // scorre la pagina per caricare eventuali immagini lazy
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y);
+          await new Promise(r => setTimeout(r, 50));
+        }
+      });
+      const imgs = await page.locator('img').evaluateAll(list =>
+        list.map(img => ({
+          src: (img as HTMLImageElement).currentSrc || (img as HTMLImageElement).src,
+          loaded: (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
+          alt: img.getAttribute('alt'),
+        })),
+      );
+      expect(imgs.filter(i => !i.loaded).map(i => i.src), 'immagini non caricate').toEqual([]);
+      expect(imgs.filter(i => !i.alt?.trim()).map(i => i.src), 'immagini senza alt').toEqual([]);
+    });
+  }
+});
