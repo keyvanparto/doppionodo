@@ -36,16 +36,4 @@ test.describe('Bug noti', () => {
     expect(jqueryFiles.length).toBeLessThanOrEqual(1);
   });
 
-  test('una pagina inesistente mostra una 404 con il link alla home', async ({ page, issues }) => {
-    test.fail(true, 'Manca 404.html (not_found.php non funziona su GitHub Pages)');
-    const res = await page.goto('/pagina-che-non-esiste');
-    expect(res?.status()).toBe(404);
-    await expect(page.getByRole('link', { name: /home/i }).first()).toBeVisible();
-  });
-
-  test('ver.php (phpinfo) non è pubblicato', async ({ request }) => {
-    test.fail(true, 'ver.php è ancora nella repo');
-    const res = await request.get('/ver.php');
-    expect(res.status()).toBe(404);
-  });
 });

@@ -11,6 +11,7 @@ import { test, expect, openPageFrozen } from './fixtures';
 const PAGES = [
   { name: 'home', path: '/' },
   { name: 'policy', path: '/policy.html' },
+  { name: '404', path: '/una/pagina-che-non-esiste' },
 ];
 
 for (const { name, path } of PAGES) {

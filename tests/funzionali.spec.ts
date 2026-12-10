@@ -164,3 +164,29 @@ test.describe('Immagini', () => {
     });
   }
 });
+
+test.describe('Pagina 404', () => {
+  // GitHub Pages serve 404.html da qualunque percorso: anche da una sottocartella
+  // la pagina deve caricare CSS e immagini (percorsi assoluti).
+  for (const path of ['/pagina-che-non-esiste', '/una/cartella/che-non-esiste.html']) {
+    test(`${path} mostra la 404 con il link alla home`, async ({ page, issues }) => {
+      const res = await page.goto(path);
+      expect(res?.status(), 'stato HTTP').toBe(404);
+      await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+      await page.getByRole('link', { name: 'HOME', exact: true }).click();
+      await expect(page).toHaveURL(/\/$/);
+      // l'unica richiesta fallita ammessa è la pagina mancante stessa
+      expect(issues.failedRequests.filter(r => !r.includes(path)), 'risorse non caricate').toEqual([]);
+      expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
+    });
+  }
+});
+
+test.describe('Residui del progetto universitario', () => {
+  for (const file of ['/ver.php', '/navbar.php', '/footer.php', '/not_found.php', '/header/common_header.php']) {
+    test(`${file} non è pubblicato`, async ({ request }) => {
+      const res = await request.get(file);
+      expect(res.status()).toBe(404);
+    });
+  }
+});
