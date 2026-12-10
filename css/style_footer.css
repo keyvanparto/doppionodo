@@ -282,7 +282,17 @@ input[type="submit"]:hover {
 
 }
 
+/* Telefoni ed email cliccabili: stesso aspetto del testo intorno, sottolineati */
+.footer-left p a {
+  font-family: inherit;
+  color: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-
-
-
+.footer-left p a:hover {
+  color: #cfcfcf;
+  background: none;
+  text-decoration: underline;
+}

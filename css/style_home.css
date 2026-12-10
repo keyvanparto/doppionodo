@@ -38,7 +38,7 @@ p {
 }
 
 
-.overlay h1 {
+.overlay .testo-slide {
   text-align: unset !important;
   font-family: 'Cormorant Garamond', serif;
   color: white;
@@ -58,7 +58,7 @@ p {
   height: 100%;
 
 }
-.overlay2 h1 {
+.overlay2 .testo-slide {
   text-align: right;
   font-family: 'Cormorant Garamond', serif;
   color: white;
@@ -80,7 +80,7 @@ p {
   height: 100%;
 
 }
-.overlay3 h1 {
+.overlay3 .testo-slide {
   font-family: 'Cormorant Garamond', serif;
   color: white;
   text-shadow: 2px 2px 15px #000000;
@@ -160,7 +160,8 @@ p {
   .carousel-fade .active.carousel-item-end {
     transition: opacity 0s 1.6s;
   }
-h1 {
+/* .testo-slide e .titolo-principale-sezione erano h1: mantengono lo stesso aspetto */
+h1, .testo-slide, h2.titolo-principale-sezione {
   color: rgb(0, 0, 0);
   padding-top: 1%;
   font-family: 'Philosopher', sans-serif;
@@ -250,17 +251,17 @@ hr { display: block; height: 30px;
 }
 
 @media (max-width: 1200px) {
-  .overlay h1 {
+  .overlay .testo-slide {
     font-size: 70px;
 
   }
 
-  .overlay2 h1 {
+  .overlay2 .testo-slide {
     font-size: 70px;
 
   }
 
-  .overlay3 h1 {
+  .overlay3 .testo-slide {
 
     font-size: 70px;
 
@@ -276,17 +277,17 @@ hr { display: block; height: 30px;
 }
 
 @media (max-width: 800px) {
-  .overlay h1 {
+  .overlay .testo-slide {
     font-size: 45px;
 
   }
 
-  .overlay2 h1 {
+  .overlay2 .testo-slide {
     font-size: 45px;
 
   }
 
-  .overlay3 h1 {
+  .overlay3 .testo-slide {
 
     font-size: 45px;
     bottom:60px;
@@ -317,7 +318,7 @@ hr { display: block; height: 30px;
 
 @media (max-width: 420px) {
   
-  .overlay3 h1 {
+  .overlay3 .testo-slide {
 
     font-size: 45px;
     bottom:90px;

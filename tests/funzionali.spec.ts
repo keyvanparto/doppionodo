@@ -415,3 +415,42 @@ test.describe('Peso delle immagini', () => {
     }
   });
 });
+
+test.describe('SEO della pagina', () => {
+  test('la home ha un solo h1, con "tappeti" e "Genova"', async ({ page, issues }) => {
+    await openPage(page, '/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(/tappeti.*Genova/i);
+  });
+
+  test('la home ha l\'anteprima per WhatsApp e Facebook (Open Graph)', async ({ page, issues, request }) => {
+    await openPage(page, '/');
+    const og = async (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+    expect(await og('og:title')).toContain('Doppio Nodo');
+    expect(await og('og:url')).toBe('https://doppionodotappeti.it/');
+    expect(await og('og:description')).toContain('Genova');
+    const img = await og('og:image');
+    expect(img).toBe('https://doppionodotappeti.it/images/anteprima.jpg');
+    const res = await request.get(new URL(img!).pathname);
+    expect(res.status()).toBe(200);
+    // WhatsApp non mostra anteprime oltre i ~300 KB
+    expect((await res.body()).length).toBeLessThan(300 * 1024);
+  });
+
+  test('il titolo della policy non ha refusi', async ({ page, issues }) => {
+    await openPage(page, '/policy.html');
+    await expect(page).toHaveTitle('Privacy Policy - Doppio Nodo');
+  });
+
+  for (const path of ['/', '/policy.html']) {
+    test(`${path}: nel footer telefoni ed email sono cliccabili e il copyright è aggiornato`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const footer = page.locator('footer');
+      await expect(footer.locator('a[href="tel:+390103728283"]')).toBeVisible();
+      await expect(footer.locator('a[href="tel:+393472603538"]')).toBeVisible();
+      await expect(footer.locator('a[href="mailto:doppionodo.tappeti@gmail.com"]')).toBeVisible();
+      await expect(footer).toContainText('Doppio Nodo di Parto Fathali');
+      await expect(footer).not.toContainText('1975');
+    });
+  }
+});

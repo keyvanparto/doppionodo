@@ -9,6 +9,18 @@
 
   <meta charset="UTF-8">
   <link rel="canonical" href="https://doppionodotappeti.it/">
+  <!-- Anteprima quando il link viene condiviso (WhatsApp, Facebook...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Doppio Nodo">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:title" content="Doppio Nodo - Tappeti Persiani a Genova | Vendita, Restauro e Lavaggio">
+  <meta property="og:description" content="Negozio di tappeti persiani e caucasici a Genova, in via Ippolito d'Aste 26/R: vendita, restauro e lavaggio.">
+  <meta property="og:url" content="https://doppionodotappeti.it/">
+  <meta property="og:image" content="https://doppionodotappeti.it/images/anteprima.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="L'interno del negozio Doppio Nodo, pieno di tappeti">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     // Le foto del carosello compaiono con una dissolvenza appena sono scaricate.
     // La classe "js" fa sì che, se questo script non parte, le foto restino comunque visibili.
@@ -124,11 +136,12 @@
     
     </nav>
 
+    <h1 class="visually-hidden">Doppio Nodo – Tappeti persiani a Genova: vendita, restauro e lavaggio</h1>
     <div id="carouselExampleFade" class="carousel slide carousel-fade" data-touch="true" data-bs-ride="carousel" data-bs-interval=3000>
       <div class="carousel-inner">
         <div class="carousel-item active first">
           <div class="overlay">
-            <h1 id="text1"> I nostri tappeti...</h1> 
+            <div class="h1 testo-slide" id="text1"> I nostri tappeti...</div> 
           </div>
           <picture>            
             <source media="(min-width:1200px)" srcset="images/sliding_images/principale.jpg" class="sliding">
@@ -140,7 +153,7 @@
         <div class="carousel-item second" data-bs-interval="3000">
           
             <div class="overlay2">
-                <h1 id="text2"> ...raccontano una storia.</h1>
+                <div class="h1 testo-slide" id="text2"> ...raccontano una storia.</div>
               </div>
             <picture>
               <source media="(min-width:1200px)" srcset="images/sliding_images/negozio_dentro.jpg" class="sliding">
@@ -152,8 +165,8 @@
         <div class="carousel-item third" data-bs-interval="8000">
          
           <div class="overlay3">
-                <h1 id="text3"> Da più di 30 anni</h1>
-                <h1 id="text4"> Genova, via Ippolito d'Aste 26/R</h1>
+                <div class="h1 testo-slide" id="text3"> Da più di 30 anni</div>
+                <div class="h1 testo-slide" id="text4"> Genova, via Ippolito d'Aste 26/R</div>
               </div>
             <picture>
               <source media="(min-width:1200px)" srcset="images/sliding_images/negozio_fuori.jpg" class="sliding">
@@ -181,7 +194,7 @@
     <div class="main-content">
       <div class="main"> 
         <hr>
-        <h1 id="chi-siamo"> Chi siamo </h1>
+        <h2 class="h1 titolo-principale-sezione" id="chi-siamo"> Chi siamo </h2>
         <script>
           console.log("Ciao!");
         </script>        
@@ -218,7 +231,7 @@
           <hr>
         </div>
 
-        <h1 id="servizi"> I nostri servizi </h1>
+        <h2 class="h1 titolo-principale-sezione" id="servizi"> I nostri servizi </h2>
         <br><br>
         <h2 id="restauro"> Restauro </h2>
         <br>
@@ -309,8 +322,8 @@
         <h3>DOPPIO NODO</h3>
         <p>Via Ippolito d'Aste, 26/R<br>
           Genova, GE 16121</p>
-        <p>Tel: 0103728283 <br> Cell: +39 3472603538</p>
-        <p>email: doppionodo.tappeti@gmail.com</p>
+        <p>Tel: <a href="tel:+390103728283">0103728283</a> <br> Cell: <a href="tel:+393472603538">+39 3472603538</a></p>
+        <p>email: <a href="mailto:doppionodo.tappeti@gmail.com">doppionodo.tappeti@gmail.com</a></p>
       </div>
     
       <div class="footer-right-wrapper">  <div class="footer-right">  <i><a href="index.html">Home</a></i>
@@ -325,7 +338,7 @@
     
       </div>
       <div class="copyright">
-        <p>Copyright © 1975 - All rights Reserved. - P.IVA 03296200102</p>
+        <p>© Doppio Nodo di Parto Fathali · P.IVA 03296200102</p>
     
       </div>
     </footer>
