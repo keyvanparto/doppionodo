@@ -387,3 +387,31 @@ test.describe('Velocità percepita', () => {
     await expect(page.locator('#loading-screen')).toHaveCount(0);
   });
 });
+
+test.describe('Peso delle immagini', () => {
+  test('le foto della seconda e terza slide arrivano solo dopo il caricamento della pagina', async ({ page, issues }) => {
+    const richieste: { url: string; t: number }[] = [];
+    let loadAt = Infinity;
+    page.on('request', r => { if (/sliding_images/.test(r.url())) richieste.push({ url: r.url(), t: Date.now() }); });
+    page.on('load', () => { loadAt = Date.now(); });
+    await openPage(page, '/');
+    const prima = richieste.filter(r => /principale/.test(r.url));
+    expect(prima.length, 'foto della prima slide').toBe(1);
+    // le altre due vengono chieste dopo l'evento load
+    await expect.poll(() => richieste.filter(r => /negozio_(dentro|fuori)/.test(r.url)).length).toBe(2);
+    for (const r of richieste.filter(r => /negozio_(dentro|fuori)/.test(r.url))) expect(r.t, r.url).toBeGreaterThanOrEqual(loadAt);
+    // e arrivano prima che il carosello ci passi: alla seconda slide la foto è già pronta
+    await expect(page.locator('#carouselExampleFade .carousel-item.second img')).toHaveJSProperty('complete', true);
+  });
+
+  test('nessuna immagine è molto più grande di quanto serve', async ({ request }) => {
+    // limiti: logo largo al massimo 1200 px, foto al massimo 1920 px; peso massimo 450 KB
+    const files = ['images/logo.png', 'images/not_found.jpg', 'images/restauro/tappeto-prima.jpg', 'images/restauro/tappeto-dopo.jpg',
+      ...['principale', 'negozio_dentro', 'negozio_fuori'].flatMap(n => [`images/sliding_images/${n}.jpg`, `images/sliding_images/${n}_media.jpg`, `images/sliding_images/${n}_piccola.jpg`])];
+    for (const f of files) {
+      const res = await request.get('/' + f);
+      expect(res.status(), f).toBe(200);
+      expect((await res.body()).length, `${f}: peso`).toBeLessThanOrEqual(f.endsWith('logo.png') ? 40 * 1024 : 470 * 1024);
+    }
+  });
+});

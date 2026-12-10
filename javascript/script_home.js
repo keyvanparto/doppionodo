@@ -22,6 +22,14 @@
     img.addEventListener("error", callback);
   }
 
+  // Le foto della seconda e terza slide partono con loading="lazy" (non competono con la prima):
+  // appena la pagina è caricata le scarichiamo, molto prima che il carosello ci arrivi.
+  window.addEventListener("load", function() {
+    document.querySelectorAll('#carouselExampleFade img[loading="lazy"]').forEach(function(img) {
+      img.loading = "eager";
+    });
+  });
+
   quandoPrimaFotoPronta(function() {
     setTimeout(function () {
   
