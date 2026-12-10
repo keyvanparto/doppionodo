@@ -9,6 +9,14 @@
 
   <meta charset="UTF-8">
   <link rel="canonical" href="https://doppionodotappeti.it/">
+  <script>
+    // Le foto del carosello compaiono con una dissolvenza appena sono scaricate.
+    // La classe "js" fa sì che, se questo script non parte, le foto restino comunque visibili.
+    document.documentElement.classList.add('js');
+    document.addEventListener('load', function (e) {
+      if (e.target.classList && e.target.classList.contains('sliding')) e.target.classList.add('caricata');
+    }, true);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
   <link rel="stylesheet" href="vendor/bootstrap-5.3.9/bootstrap.min.css">
@@ -75,12 +83,6 @@
 
   <body>
 
-    <div id="loading-screen">
-      <div class="logo-container">
-        <img src="images/logo.png" alt="Logo Doppio Nodo">
-        <div id="spinner"></div>
-      </div>
-    </div>
     
     <nav>
       <input type="checkbox" id="click">
@@ -131,7 +133,7 @@
           <picture>            
             <source media="(min-width:1200px)" srcset="images/sliding_images/principale.jpg" class="sliding">
             <source media="(min-width:576px)" srcset="images/sliding_images/principale_media.jpg" class="sliding">
-            <img class="d-block w-100 sliding" src="images/sliding_images/principale_piccola.jpg" alt="Foto dell'interno del negozio">
+            <img class="d-block w-100 sliding" src="images/sliding_images/principale_piccola.jpg" fetchpriority="high" alt="Foto dell'interno del negozio">
           </picture>
         </div>
         
@@ -236,10 +238,10 @@
 
         <div class="row">
           <div class="column">
-            <img src="images/restauro/tappeto-prima.jpg" alt="tappeto prima del restauro" style="width:100%">
+            <img src="images/restauro/tappeto-prima.jpg" width="997" height="473" loading="lazy" alt="tappeto prima del restauro" style="width:100%;height:auto">
           </div>
           <div class="column">
-            <img src="images/restauro/tappeto-dopo.jpg" alt="tappeto dopo il restauro" style="width:100%">
+            <img src="images/restauro/tappeto-dopo.jpg" width="997" height="473" loading="lazy" alt="tappeto dopo il restauro" style="width:100%;height:auto">
           </div>
         </div>
         

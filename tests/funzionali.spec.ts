@@ -152,6 +152,8 @@ test.describe('Immagini', () => {
           await new Promise(r => setTimeout(r, 50));
         }
       });
+      // aspetta che le immagini lazy appena richieste finiscano di scaricarsi
+      await page.waitForFunction(() => [...document.images].every(i => i.complete), null, { timeout: 10_000 }).catch(() => {});
       const imgs = await page.locator('img').evaluateAll(list =>
         list.map(img => ({
           src: (img as HTMLImageElement).currentSrc || (img as HTMLImageElement).src,
@@ -344,4 +346,44 @@ test('l\'icona del menu passa da hamburger a X e ritorno', async ({ page, issues
   await expect(chiudi).toBeVisible();
   await page.locator('label.menu-btn i').click();
   await expect(apri).toBeVisible();
+});
+
+test.describe('Velocità percepita', () => {
+  test('il testo della home si vede subito, anche mentre le foto stanno ancora arrivando', async ({ page, issues }) => {
+    // tutte le foto arrivano con 5 secondi di ritardo
+    await page.route(/\.jpe?g$/, async route => { await new Promise(r => setTimeout(r, 5000)); await route.continue(); });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#loading-screen')).toHaveCount(0);
+    await expect(page.locator('nav')).toBeVisible({ timeout: 1500 });
+    await expect(page.locator('#chi-siamo')).toBeVisible({ timeout: 1500 });
+    await expect(page.getByText('Ali Parto')).toBeVisible({ timeout: 1500 });
+  });
+
+  test('la prima foto del carosello compare (dissolvenza completata) e ha la precedenza', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const foto = page.locator('#carouselExampleFade .carousel-item.first img');
+    await expect(foto).toHaveClass(/caricata/);
+    await expect(foto).toHaveCSS('opacity', '1');
+    await expect(foto).toHaveAttribute('fetchpriority', 'high');
+  });
+
+  test('le foto del restauro, in fondo alla pagina, si caricano solo quando servono', async ({ page, issues }) => {
+    await openPage(page, '/');
+    for (const img of await page.locator('#restauro ~ .row img').all()) {
+      await expect(img).toHaveAttribute('loading', 'lazy');
+    }
+  });
+
+  test('senza JavaScript le foto del carosello restano visibili', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('#carouselExampleFade .carousel-item.first img')).toHaveCSS('opacity', '1');
+    await ctx.close();
+  });
+
+  test('la policy non ha la schermata di caricamento', async ({ page, issues }) => {
+    await openPage(page, '/policy.html');
+    await expect(page.locator('#loading-screen')).toHaveCount(0);
+  });
 });

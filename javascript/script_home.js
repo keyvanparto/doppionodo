@@ -13,7 +13,16 @@
 
 
 
-  window.addEventListener("load", function() {
+  // Il testo della prima slide compare mezzo secondo dopo che la prima foto è pronta
+  // (prima si aspettava l'evento load, cioè tutte le immagini della pagina).
+  function quandoPrimaFotoPronta(callback) {
+    var img = document.querySelector("#carouselExampleFade .carousel-item.first img");
+    if (!img || img.complete) return callback();
+    img.addEventListener("load", callback);
+    img.addEventListener("error", callback);
+  }
+
+  quandoPrimaFotoPronta(function() {
     setTimeout(function () {
   
       var text1 = document.getElementById("text1");

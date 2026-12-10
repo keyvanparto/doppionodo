@@ -89,15 +89,6 @@ window.addEventListener('load', function() {
     scrollToTarget(targetId);
   }
 
-  // Rimuove la schermata di caricamento dopo il caricamento della pagina
-  var loadingScreen = document.getElementById("loading-screen");
-  if (loadingScreen) {
-    loadingScreen.classList.add("fade-out");
-    setTimeout(function() {
-      loadingScreen.parentNode.removeChild(loadingScreen);
-    }, 500);
-  }
-
   // Attiva il link corrente nel menu
   activateCurrentLink();
 });

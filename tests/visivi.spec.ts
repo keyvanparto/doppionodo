@@ -17,6 +17,9 @@ const PAGES = [
 for (const { name, path } of PAGES) {
   test(`aspetto della pagina ${name}`, async ({ page, issues }) => {
     await openPageFrozen(page, path);
+    // le immagini lazy fuori schermo non verrebbero scaricate: le forziamo per lo screenshot
+    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach(i => ((i as HTMLImageElement).loading = 'eager')));
+    await page.waitForFunction(() => [...document.images].every(i => i.complete));
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
   });
 }

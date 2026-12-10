@@ -108,6 +108,7 @@ p {
 }
 .carousel {
   padding-top: 80px;
+  background: #1a1a1a; /* occupa lo spazio della foto finché non arriva */
 
 }
 
@@ -392,4 +393,20 @@ hr { display: block; height: 30px;
 .orari dd {
   margin-bottom: 8px;
   font-weight: bold;
+}
+
+/* Dissolvenza delle foto del carosello (la classe .js la mette lo script nell'head) */
+.js .sliding {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.js .sliding.caricata {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .sliding {
+    transition: none;
+  }
 }
