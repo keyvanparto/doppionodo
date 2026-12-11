@@ -240,7 +240,54 @@ input[type="checkbox"] {
   }
 }
 
+/* Portatili (1024-1439 px): menu orizzontale con logo più piccolo, voci allineate a destra.
+   Sotto i 1024 px resta il menu hamburger. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  nav {
+    padding: 0 30px 0 40px;
+  }
+
+  .logo {
+    left: 0;
+  }
+
+  img.small {
+    max-width: 300px;
+  }
+
+  nav ul {
+    margin: 10px 0 0 auto;
+  }
+
+  nav ul li {
+    margin: 0 4px 0 0;
+    padding-bottom: 0 !important;
+  }
+
+  nav ul li a {
+    left: 0;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  nav ul li a {
+    padding: 8px 8px;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* Era nel vecchio blocco dei 1439 px: resta lì per non cambiare l'impaginazione dei testi */
 @media (max-width: 1439px) {
+  p,li {
+    padding-bottom: 10px !important;
+ 
+  }
+}
+
+@media (max-width: 1023px) {
   .logo {
     margin:auto;
   }
@@ -284,10 +331,6 @@ input[type="checkbox"] {
 
   }
 
-  p,li {
-    padding-bottom: 10px !important;
- 
-  }
   #click:checked ~ ul{
     left: 0;
     height:100%;

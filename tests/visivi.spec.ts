@@ -40,10 +40,15 @@ test.describe('portatile 1280 px', () => {
     await expect(page).toHaveScreenshot('home-1280.png');
   });
 
-  test('aspetto della pagina home a 1280 px con il menu aperto', async ({ page, issues, isMobile }) => {
+});
+
+test.describe('tablet 900 px', () => {
+  test.use({ viewport: { width: 900, height: 1100 } });
+
+  test('aspetto della pagina home a 900 px con il menu aperto', async ({ page, issues, isMobile }) => {
     test.skip(isMobile, 'solo progetto desktop');
     await openPageFrozen(page, '/');
     await page.locator('label.menu-btn i').click();
-    await expect(page).toHaveScreenshot('home-1280-menu.png');
+    await expect(page).toHaveScreenshot('home-900-menu.png');
   });
 });

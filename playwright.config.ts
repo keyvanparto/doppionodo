@@ -13,7 +13,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{projectName}/{arg}{ext}',
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' },
+    // 0,1%: abbastanza severo da accorgersi di un cambiamento nella navbar
+    toHaveScreenshot: { maxDiffPixelRatio: 0.001, animations: 'disabled' },
   },
   use: {
     baseURL: `http://localhost:${PORT}`,

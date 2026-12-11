@@ -457,18 +457,18 @@ test.describe('SEO della pagina', () => {
 
 test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
   async function titoloSottoLaNavbar(page: import('@playwright/test').Page, id: string) {
-    // aspetta che lo scorrimento animato sia finito (scrollY fermo per 300 ms)
-    let prima = -1;
-    await expect.poll(async () => {
-      const ora = await page.evaluate(() => window.scrollY);
-      const fermo = ora === prima; prima = ora; return fermo;
-    }, { intervals: [300], timeout: 10_000 }).toBe(true);
-    const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
-    const top = await page.locator(`#${id}`).evaluate(e => e.getBoundingClientRect().top);
-    expect(top, `#${id} sotto la navbar`).toBeGreaterThanOrEqual(navBottom);
-    // ...e non troppo in basso, a meno che la pagina sia già scorsa fino in fondo
-    const inFondo = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1);
-    if (!inFondo) expect(top, `#${id} non troppo in basso`).toBeLessThan(navBottom + 80);
+    // aspetta (fino a 10 s, lo scorrimento è animato) che il titolo sia appena sotto la navbar,
+    // o che la pagina sia arrivata in fondo e non possa scorrere oltre
+    await expect.poll(() => page.evaluate(id => {
+      const nav = document.querySelector('nav'), el = document.getElementById(id);
+      if (!nav || !el) return 'pagina in caricamento'; // i link index.html#... ricaricano la pagina
+      const navBottom = nav.getBoundingClientRect().bottom;
+      const top = el.getBoundingClientRect().top;
+      const inFondo = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
+      if (top < navBottom) return `coperto dalla navbar (top ${Math.round(top)}, navbar fino a ${Math.round(navBottom)})`;
+      if (top > navBottom + 80 && !inFondo) return `troppo in basso (top ${Math.round(top)})`;
+      return 'ok';
+    }, id).catch(() => 'pagina in caricamento'), { message: `#${id} appena sotto la navbar`, timeout: 10_000 }).toBe('ok');
   }
 
   for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
@@ -506,4 +506,31 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     await page.waitForLoadState('load');
     expect(logs).toEqual([]);
   });
+});
+
+test.describe('Menu alle varie larghezze', () => {
+  // da 1024 px in su menu orizzontale, su una riga, senza sovrapporsi al logo; sotto, hamburger
+  for (const width of [1920, 1440, 1366, 1280, 1100, 1024, 1023, 800]) {
+    test(`a ${width} px`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.goto('/');
+      await page.waitForLoadState('load');
+      const r = await page.evaluate(() => {
+        const hamburger = getComputedStyle(document.querySelector('label.menu-btn i')!).display !== 'none';
+        const logo = document.querySelector('.logo img')!.getBoundingClientRect();
+        const voci = [...document.querySelectorAll('nav ul li a')].map(a => a.getBoundingClientRect());
+        return { hamburger, logoRight: logo.right, primo: voci[0].left, ultimo: voci.at(-1)!.right, altezze: voci.map(v => Math.round(v.height)), righe: new Set(voci.map(v => Math.round(v.top))).size };
+      });
+      if (width >= 1024) {
+        expect(r.hamburger, 'hamburger nascosto').toBe(false);
+        expect(r.righe, 'voci su una riga').toBe(1);
+        expect(Math.max(...r.altezze), 'nessuna voce va a capo').toBeLessThan(45);
+        expect(r.primo, 'le voci non toccano il logo').toBeGreaterThan(r.logoRight + 20);
+        expect(r.ultimo, 'le voci non escono dallo schermo').toBeLessThan(width - 10);
+      } else {
+        expect(r.hamburger, 'hamburger visibile').toBe(true);
+      }
+      await page.close();
+    });
+  }
 });
