@@ -306,10 +306,15 @@ test.describe('Librerie', () => {
     });
   }
 
-  test('le frecce della tastiera cambiano slide del carosello', async ({ page, issues }) => {
+  test('le frecce della tastiera cambiano slide solo quando il carosello ha il focus', async ({ page, issues }) => {
     await openPage(page, '/');
     const active = () => page.locator('#carouselExampleFade .carousel-item.active');
     await expect(active()).toHaveClass(/first/);
+    // senza focus sul carosello le frecce restano alla pagina
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(800);
+    await expect(active()).toHaveClass(/first/);
+    await page.locator('#carouselExampleFade').focus();
     await page.keyboard.press('ArrowRight');
     await expect(active()).toHaveClass(/second/);
     await page.keyboard.press('ArrowLeft');
@@ -572,5 +577,40 @@ test.describe('Privacy policy', () => {
       expect(await page.context().cookies(), `cookie su ${path}`).toEqual([]);
       expect(await page.evaluate(() => localStorage.length + sessionStorage.length), `storage su ${path}`).toBe(0);
     }
+  });
+});
+
+test.describe('Accessibilità', () => {
+  test('i pulsanti del carosello hanno etichette in italiano', async ({ page, issues }) => {
+    await openPage(page, '/');
+    await expect(page.locator('.carousel-control-prev')).toHaveAccessibleName('Foto precedente');
+    await expect(page.locator('.carousel-control-next')).toHaveAccessibleName('Foto successiva');
+  });
+
+  test('con "riduci movimento" il carosello non scorre da solo', async ({ page, issues }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install();
+    await openPage(page, '/');
+    await page.clock.runFor(20_000);
+    await expect(page.locator('#carouselExampleFade .carousel-item.active')).toHaveClass(/first/);
+    // i pulsanti funzionano lo stesso
+    await page.locator('.carousel-control-next').click();
+    await page.clock.runFor(1_000);
+    await expect(page.locator('#carouselExampleFade .carousel-item.active')).toHaveClass(/second/);
+  });
+
+  test('senza "riduci movimento" il carosello scorre da solo', async ({ page, issues }) => {
+    await page.clock.install();
+    await openPage(page, '/');
+    await page.clock.runFor(5_000);
+    await expect(page.locator('#carouselExampleFade .carousel-item.active')).not.toHaveClass(/first/);
+  });
+
+  test('le foto hanno testi alternativi descrittivi', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const alts = await page.locator('main img, #carouselExampleFade img, img[src*="restauro"]').evaluateAll(
+      (imgs) => [...new Set(imgs.map((i) => i.getAttribute('alt') ?? ''))]);
+    expect(alts.length).toBeGreaterThanOrEqual(5);
+    for (const alt of alts) expect(alt.length, `alt troppo generico: "${alt}"`).toBeGreaterThanOrEqual(40);
   });
 });

@@ -1,17 +1,12 @@
+  // Frecce della tastiera: le gestisce Bootstrap (opzione keyboard, attiva di default) solo quando
+  // il carosello o uno dei suoi pulsanti ha il focus. Prima le frecce erano intercettate su tutta la pagina.
 
-  // Frecce della tastiera per il carosello (API di Bootstrap 5, senza jQuery)
-  document.onkeydown = function(e) {
-    var carousel = bootstrap.Carousel.getOrCreateInstance(document.getElementById("carouselExampleFade"));
-    if(e.key == 'ArrowLeft') {
-      carousel.prev();
-    }
-    else if(e.key == 'ArrowRight') {
-      carousel.next();
-    }
+  // Chi ha chiesto al sistema di ridurre le animazioni non vede le foto scorrere da sole:
+  // può comunque cambiarle con i pulsanti o le frecce. Bootstrap avvia lo scorrimento
+  // all'evento load leggendo data-bs-ride, quindi basta toglierlo prima.
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.getElementById("carouselExampleFade").removeAttribute("data-bs-ride");
   }
-
-
-
 
   // Il testo della prima slide compare mezzo secondo dopo che la prima foto è pronta
   // (prima si aspettava l'evento load, cioè tutte le immagini della pagina).
