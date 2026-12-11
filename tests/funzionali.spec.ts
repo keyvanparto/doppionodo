@@ -534,3 +534,17 @@ test.describe('Menu alle varie larghezze', () => {
     });
   }
 });
+
+test.describe('Footer', () => {
+  test('sul footer impilato le voci Home / Chi siamo / Servizi sono vicine ma facili da toccare', async ({ page, issues }) => {
+    await page.setViewportSize({ width: 412, height: 900 });
+    await openPage(page, '/');
+    const voci = page.locator('.footer-right i a');
+    await expect(voci).toHaveCount(3);
+    const box = await voci.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, h: r.height })));
+    for (const b of box) expect(b.h, 'area di tocco di almeno 44 px').toBeGreaterThanOrEqual(44);
+    for (let i = 1; i < box.length; i++) {
+      expect(box[i].top - box[i - 1].top, 'voci senza grandi vuoti tra loro').toBeLessThanOrEqual(64);
+    }
+  });
+});

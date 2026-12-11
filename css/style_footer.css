@@ -296,3 +296,17 @@ input[type="submit"]:hover {
   background: none;
   text-decoration: underline;
 }
+
+/* Footer impilato (sotto i 1080 px): le voci Home / Chi siamo / Servizi non hanno più bisogno
+   di distribuirsi accanto ai contatti. Restano facili da toccare (circa 48 px ciascuna). */
+@media only screen and (max-width: 1080px) {
+  .footer-right i {
+    margin-top: 0;
+    padding-bottom: 0;
+  }
+
+  .footer-right i a {
+    display: inline-block;
+    padding: 6px 15px;
+  }
+}
