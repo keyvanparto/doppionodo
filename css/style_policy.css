@@ -70,3 +70,18 @@ html,body {
 a h2:hover, a:hover{
     color: rgb(126, 65, 54);
 }
+
+/* Link nel testo della policy (email e Garante): le regole generali dei link li rendono
+   bianchi e con padding, qui devono leggersi come testo sottolineato. */
+.article-box a {
+  color: rgb(126, 65, 54);
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-box a:hover {
+  color: #000;
+}

@@ -548,3 +548,29 @@ test.describe('Footer', () => {
     }
   });
 });
+
+test.describe('Privacy policy', () => {
+  test('indica il titolare del trattamento, i diritti e dice il vero sui cookie', async ({ page, issues }) => {
+    await openPage(page, '/policy.html');
+    const testo = page.locator('.article-box');
+    await expect(testo).toContainText('Doppio Nodo di Parto Fathali');
+    await expect(testo).toContainText('03296200102');
+    await expect(testo.locator('a[href="mailto:doppionodo.tappeti@gmail.com"]')).toBeVisible();
+    await expect(testo).toContainText('GitHub Pages');
+    await expect(testo).toContainText('Garante per la protezione dei dati personali');
+    await expect(page.locator('#cookie')).toHaveText('Cookie Policy');
+    await expect(testo).toContainText('non usa cookie');
+    // I link nel testo devono vedersi: non bianchi su sfondo bianco
+    for (const colore of await testo.locator('a').evaluateAll((els) => els.map((e) => getComputedStyle(e).color))) {
+      expect(colore).not.toBe('rgb(255, 255, 255)');
+    }
+  });
+
+  test('il sito non imposta cookie né usa lo storage del browser', async ({ page, issues }) => {
+    for (const path of ['/', '/policy.html']) {
+      await openPage(page, path);
+      expect(await page.context().cookies(), `cookie su ${path}`).toEqual([]);
+      expect(await page.evaluate(() => localStorage.length + sessionStorage.length), `storage su ${path}`).toBe(0);
+    }
+  });
+});
