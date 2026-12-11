@@ -1,78 +1,10 @@
-// Funzione per scrollare alla sezione target con offset
-function scrollToTarget(targetId) {
-  const targetElement = document.getElementById(targetId);
+// Lo scorrimento verso le sezioni (#chi-siamo, #restauro, #dove_siamo...) è gestito dal CSS:
+// html { scroll-padding-top } in style_navbar.css lascia lo spazio della navbar fissa,
+// e Bootstrap rende lo scorrimento fluido (tranne per chi ha impostato "riduci animazioni").
 
-  if (targetElement) {
-    // Calcola l'offset e scrolla alla sezione target
-    const offsetPosition = targetElement.offsetTop - 90; // Adjust for navbar height
-    window.scrollTo({
-      top: offsetPosition,
-      behavior: "smooth"
-    });
-  }
-}
-console.log("Current pagess pathname:", window.location.pathname);
-
-// Controlla se l'URL attuale è home.html
-if (window.location.pathname == '/doppionodo/index.html') {
-  // Funzioni per gestire i click sui link
-  console.log("entrato");
-
-  document.getElementById('link-chi-siamo').addEventListener('click', function(event) {
-    event.preventDefault();
-    console.log("entrato");
-
-    scrollToTarget('chi-siamo');
-  });
-
-  document.getElementById('link-chi-siamo-footer').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('chi-siamo');
-  });
-
-  document.getElementById('link-servizi').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('servizi');
-  });
-
-  document.getElementById('link-restauro').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('restauro');
-  });
-
-  document.getElementById('link-lavaggio').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('lavaggio');
-  });
-
-  
-}
-
-if (window.location.pathname == '/doppionodo/policy.html') {
-  // Funzioni per gestire i click sui link
-  document.getElementById('link-cookie').addEventListener('click', function(event) {
-    event.preventDefault();
-    scrollToTarget('cookie');
-  });
-}
-
-// "Dove siamo" e "Contatti": se la sezione è in questa pagina scorre con l'offset
-// della navbar, altrimenti (dalla policy) lascia aprire index.html#...
-['dove_siamo', 'contatti'].forEach(function(targetId) {
-  var link = document.getElementById(targetId === 'dove_siamo' ? 'link-dove-siamo' : 'link-contatti');
-  link.addEventListener('click', function(event) {
-    if (document.getElementById(targetId)) {
-      event.preventDefault();
-      scrollToTarget(targetId);
-    }
-  });
-});
-
-// Gestisce l'attivazione del link attuale nel menu
+// Evidenzia nel menu il link della pagina attuale
 function activateCurrentLink() {
   var currentPage = window.location.href;
-  console.log("Current page URL:", currentPage);
-
   var links = document.querySelectorAll("li a");
   for (var i = 0; i < links.length; i++) {
     if (currentPage.endsWith(links[i].getAttribute("href"))) {
@@ -81,16 +13,13 @@ function activateCurrentLink() {
   }
 }
 
-// Verifica l'hash al caricamento della pagina e scrolla con offset
 window.addEventListener('load', function() {
-  const hash = window.location.hash;
-  if (hash) {
-    const targetId = hash.substring(1); // Rimuovi il '#' per ottenere solo l'ID
-    scrollToTarget(targetId);
+  // Arrivando da un'altra pagina con un'ancora (es. index.html#lavaggio) riallinea la
+  // sezione a pagina caricata, nel caso font e immagini abbiano spostato il contenuto
+  var target = window.location.hash && document.getElementById(window.location.hash.substring(1));
+  if (target) {
+    target.scrollIntoView();
   }
 
-  // Attiva il link corrente nel menu
   activateCurrentLink();
 });
-
-

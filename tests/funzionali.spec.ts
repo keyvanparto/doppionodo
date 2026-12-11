@@ -4,7 +4,7 @@ import { test, expect, openPage } from './fixtures';
 
 const PAGES = ['/', '/index.html', '/policy.html'];
 
-// Link interni rotti già noti (vedi bug-noti.spec.ts). Quando li correggi, toglili da qui.
+// Link interni rotti noti: se ne trovi uno che non puoi correggere subito, aggiungilo qui.
 const KNOWN_BROKEN_LINKS: string[] = [];
 
 test.describe('Caricamento pagine', () => {
@@ -453,4 +453,57 @@ test.describe('SEO della pagina', () => {
       await expect(footer).not.toContainText('1975');
     });
   }
+});
+
+test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
+  async function titoloSottoLaNavbar(page: import('@playwright/test').Page, id: string) {
+    // aspetta che lo scorrimento animato sia finito (scrollY fermo per 300 ms)
+    let prima = -1;
+    await expect.poll(async () => {
+      const ora = await page.evaluate(() => window.scrollY);
+      const fermo = ora === prima; prima = ora; return fermo;
+    }, { intervals: [300], timeout: 10_000 }).toBe(true);
+    const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
+    const top = await page.locator(`#${id}`).evaluate(e => e.getBoundingClientRect().top);
+    expect(top, `#${id} sotto la navbar`).toBeGreaterThanOrEqual(navBottom);
+    // ...e non troppo in basso, a meno che la pagina sia già scorsa fino in fondo
+    const inFondo = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1);
+    if (!inFondo) expect(top, `#${id} non troppo in basso`).toBeLessThan(navBottom + 80);
+  }
+
+  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
+    test(`menu: "${name}"`, async ({ page, issues, isMobile }) => {
+      await openPage(page, '/index.html');
+      if (isMobile) await page.locator('label.menu-btn i').click();
+      await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
+      await titoloSottoLaNavbar(page, id);
+    });
+  }
+
+  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Servizi', 'servizi']]) {
+    test(`footer: "${name}"`, async ({ page, issues }) => {
+      await openPage(page, '/');
+      await page.locator('footer').getByRole('link', { name, exact: true }).click();
+      await titoloSottoLaNavbar(page, id);
+    });
+  }
+
+  test('policy: "Cookie policy" nel footer', async ({ page, issues }) => {
+    await openPage(page, '/policy.html');
+    await page.locator('#link-cookie').click();
+    await titoloSottoLaNavbar(page, 'cookie');
+  });
+
+  test('arrivando da un link esterno con l\'ancora (index.html#lavaggio)', async ({ page, issues }) => {
+    await openPage(page, '/index.html#lavaggio');
+    await titoloSottoLaNavbar(page, 'lavaggio');
+  });
+
+  test('nessun log di debug in console', async ({ page }) => {
+    const logs: string[] = [];
+    page.on('console', m => logs.push(m.text()));
+    await page.goto('/');
+    await page.waitForLoadState('load');
+    expect(logs).toEqual([]);
+  });
 });

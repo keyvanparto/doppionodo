@@ -177,9 +177,6 @@ h2 {
   font-size: 2rem;
   text-shadow: 0 0 black;
 }
-#chi-siamo {
-  scroll-margin-top: 120px;
-}
 .paragraph {
   width: 100%;
   padding-left: 20%;
@@ -328,9 +325,6 @@ hr { display: block; height: 30px;
 }
 
 /* Sezione "Dove siamo" e "Contatti" */
-#dove_siamo, #contatti {
-  scroll-margin-top: 100px;
-}
 
 .titolo-sezione {
   font-size: 3rem;

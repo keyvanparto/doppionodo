@@ -20,6 +20,11 @@ img.small {
   display: block;
 }
 
+/* I link alle sezioni si fermano sotto la navbar fissa (alta 80px) */
+html {
+  scroll-padding-top: 100px;
+}
+
 nav {
   display: flex;
   height: 80px;

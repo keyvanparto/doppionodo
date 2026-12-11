@@ -28,10 +28,9 @@ Il flusso consigliato è questo:
 ## Cosa contiene
 
 - `funzionali.spec.ts` descrive come il sito deve comportarsi: pagine senza errori JS né risorse mancanti, contenuti e contatti, link e ancore esistenti, menu (anche quello mobile), carosello, immagini caricate con `alt`. Questi test devono passare sempre.
-- `bug-noti.spec.ts` raccoglie i bug già individuati, segnati con `test.fail()`. Oggi falliscono "come previsto". Quando ne correggi uno, Playwright risponde *"Expected to fail, but passed"*: a quel punto togli `test.fail()`, e il test diventa una protezione contro le regressioni.
-- `visivi.spec.ts` confronta gli screenshot di home e policy con quelli in `__screenshots__/<sistema>/`. Il carosello è coperto da una maschera perché cambia da solo.
+- `visivi.spec.ts` confronta gli screenshot di home, policy e 404 (più menu aperto e portatile a 1280 px) con quelli in `__screenshots__/<sistema>/`. Il tempo della pagina viene fermato (`openPageFrozen`), così il carosello resta sulla prima slide.
 - `server.mjs` è un server statico che imita GitHub Pages: niente PHP, `/pagina` diventa `/pagina.html`, e i file mancanti restituiscono `404.html` con stato 404.
-- `fixtures.ts` serve Bootstrap, jQuery, Popper e Font Awesome dalle copie npm (stessi byte delle CDN, verificati con gli hash SRI) e sostituisce Google Fonts con i font di sistema. I test non dipendono dalla rete. Con `LIVE_CDN=1 npm test` usano invece le CDN vere.
+- `fixtures.ts` blocca qualunque richiesta a server esterni (il sito oggi non ne fa: librerie, font e icone sono serviti da `/vendor` e `/fonts`) e raccoglie errori JS, errori in console e richieste fallite. Se un bug è noto ma non ancora corretto, si può segnare il suo test con `test.fail()`.
 
 ## CI
 
