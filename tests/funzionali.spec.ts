@@ -112,7 +112,7 @@ test.describe('Navigazione', () => {
     await openPage(page, '/policy.html');
     if (isMobile) await page.locator('label.menu-btn i').click();
     await page.locator('nav ul').getByRole('link', { name: 'Lavaggio' }).click();
-    await expect(page).toHaveURL(/index\.html#lavaggio$/);
+    await expect(page).toHaveURL(/:\d+\/#lavaggio$/);
     await expect(page.locator('#lavaggio')).toBeInViewport();
   });
 });
@@ -224,7 +224,7 @@ test.describe('Dove siamo e contatti', () => {
     await openPage(page, '/policy.html');
     if (isMobile) await page.locator('label.menu-btn i').click();
     await page.locator('nav ul').getByRole('link', { name: 'Dove siamo', exact: true }).click();
-    await expect(page).toHaveURL(/index\.html#dove_siamo$/);
+    await expect(page).toHaveURL(/:\d+\/#dove_siamo$/);
     await expect(page.locator('#dove_siamo')).toBeInViewport();
   });
 });
@@ -466,7 +466,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     // o che la pagina sia arrivata in fondo e non possa scorrere oltre
     await expect.poll(() => page.evaluate(id => {
       const nav = document.querySelector('nav'), el = document.getElementById(id);
-      if (!nav || !el) return 'pagina in caricamento'; // i link index.html#... ricaricano la pagina
+      if (!nav || !el) return 'pagina in caricamento'; // durante un cambio di pagina
       const navBottom = nav.getBoundingClientRect().bottom;
       const top = el.getBoundingClientRect().top;
       const inFondo = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
@@ -612,5 +612,39 @@ test.describe('Accessibilità', () => {
       (imgs) => [...new Set(imgs.map((i) => i.getAttribute('alt') ?? ''))]);
     expect(alts.length).toBeGreaterThanOrEqual(5);
     for (const alt of alts) expect(alt.length, `alt troppo generico: "${alt}"`).toBeGreaterThanOrEqual(40);
+  });
+});
+
+test.describe('Un solo indirizzo per la home', () => {
+  for (const path of ['/', '/policy.html', '/404.html']) {
+    test(`${path}: nessun link punta a index.html`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+      expect(hrefs.filter((h) => h.includes('index.html')), 'per Google la home è "/"').toEqual([]);
+    });
+  }
+
+  for (const partenza of ['/#chi-siamo', '/policy.html']) {
+    test(`da ${partenza} "Home" porta in cima alla home`, async ({ page, issues, isMobile }) => {
+      await openPage(page, partenza);
+      if (partenza.includes('#')) await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+      if (isMobile) await page.locator('label.menu-btn i').click();
+      await page.locator('nav ul').getByRole('link', { name: 'Home', exact: true }).click();
+      await expect(page).toHaveURL(/:\d+\/$/);
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(800); // dà il tempo a un eventuale scorrimento sbagliato di partire
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    });
+  }
+
+  test('il menu evidenzia solo la voce attuale', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/');
+    const attive = page.locator('nav ul a.active');
+    await expect(attive).toHaveText(['Home']);
+    for (const name of ['Chi siamo', 'Restauro', 'Contatti']) {
+      if (isMobile) await page.locator('label.menu-btn i').click();
+      await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
+      await expect(attive).toHaveText([name]);
+    }
   });
 });
