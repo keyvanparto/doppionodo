@@ -201,10 +201,30 @@ test.describe('Dove siamo e contatti', () => {
     await expect(sezione).toContainText('Martedì – sabato');
     await expect(sezione).toContainText('10:00 – 18:00');
     await expect(sezione.locator('a[href="tel:+390103728283"]')).toBeVisible();
-    await expect(sezione.locator('a[href="tel:+393472603538"]')).toBeVisible();
+    await expect(sezione.locator('#contatti a[href="tel:+393472603538"]')).toBeVisible();
     await expect(sezione.locator('a[href="mailto:doppionodo.tappeti@gmail.com"]')).toBeVisible();
     await expect(sezione.getByRole('link', { name: 'Apri in Google Maps' })).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
     await expect(page.locator('#contatti')).toBeVisible();
+  });
+
+  test('nella sezione Dove siamo c\'è il riquadro "su appuntamento", come sulla scheda Google', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const nota = page.locator('#dove_siamo .appuntamento');
+    await expect(nota).toContainText('anche su appuntamento, anche fuori orario');
+    await expect(nota.locator('a[href="tel:+393472603538"]')).toBeVisible();
+    const jsonld = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(JSON.parse(jsonld!).description).toContain('su appuntamento');
+  });
+
+  test('su mobile il riquadro "su appuntamento" sta tra Indirizzo e Orari', async ({ page, issues, isMobile }) => {
+    test.skip(!isMobile, 'su desktop il riquadro sta sotto le tre colonne');
+    await openPage(page, '/');
+    const blocchi = page.locator('#dove_siamo .contatti-blocco');
+    const indirizzo = (await blocchi.nth(0).boundingBox())!;
+    const nota = (await page.locator('#dove_siamo .appuntamento').boundingBox())!;
+    const orari = (await blocchi.nth(1).boundingBox())!;
+    expect(nota.y).toBeGreaterThan(indirizzo.y + indirizzo.height);
+    expect(orari.y).toBeGreaterThan(nota.y + nota.height);
   });
 
   for (const [name, id] of [['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
