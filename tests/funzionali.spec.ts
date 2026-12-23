@@ -339,17 +339,22 @@ test.describe('Librerie', () => {
   }
 
   test('le frecce della tastiera cambiano slide solo quando il carosello ha il focus', async ({ page, issues }) => {
+    // Orologio fermo: lo scorrimento automatico (ogni 3 s) non deve cambiare slide durante il test
+    await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-01T10:00:01'));
     await openPage(page, '/');
     const active = () => page.locator('#carouselExampleFade .carousel-item.active');
     await expect(active()).toHaveClass(/first/);
     // senza focus sul carosello le frecce restano alla pagina
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(800);
+    await page.clock.runFor(800);
     await expect(active()).toHaveClass(/first/);
     await page.locator('#carouselExampleFade').focus();
     await page.keyboard.press('ArrowRight');
+    await page.clock.runFor(1000);
     await expect(active()).toHaveClass(/second/);
     await page.keyboard.press('ArrowLeft');
+    await page.clock.runFor(1000);
     await expect(active()).toHaveClass(/first/);
     expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
   });
