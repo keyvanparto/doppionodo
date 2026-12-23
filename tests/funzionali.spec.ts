@@ -216,6 +216,18 @@ test.describe('Dove siamo e contatti', () => {
     expect(JSON.parse(jsonld!).description).toContain('su appuntamento');
   });
 
+  for (const width of [1280, 1440, 2300]) {
+    test(`a ${width} px la colonna Orari e il riquadro sono centrati sotto il titolo`, async ({ page, issues, isMobile }) => {
+      test.skip(isMobile, 'su mobile le colonne sono una sotto l\'altra');
+      await page.setViewportSize({ width, height: 900 });
+      await openPage(page, '/');
+      const centro = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.x + b.width / 2; };
+      const pagina = await page.evaluate(() => document.documentElement.clientWidth / 2);
+      expect(Math.abs(await centro('#dove_siamo .contatti-blocco >> nth=1') - pagina)).toBeLessThan(2);
+      expect(Math.abs(await centro('#dove_siamo .appuntamento') - pagina)).toBeLessThan(2);
+    });
+  }
+
   test('su mobile il riquadro "su appuntamento" sta tra Indirizzo e Orari', async ({ page, issues, isMobile }) => {
     test.skip(!isMobile, 'su desktop il riquadro sta sotto le tre colonne');
     await openPage(page, '/');
