@@ -126,12 +126,19 @@ p a:hover{
 
 }
 
+/* Voci del footer: le stesse del menu in alto (senza Contatti, che sono la colonna a sinistra).
+   Vicine tra loro ma facili da toccare (circa 48 px ciascuna). */
 .footer-right i {
   display: block;
-  font-size: 1.5em;
+  font-size: 1.4em;
   font-family: 'Nunito Sans', sans-serif !important;
-  padding-bottom: 2em;
-  margin-top: 60px;
+  padding-bottom: 0;
+  margin-top: 0;
+}
+
+.footer-right i a {
+  display: inline-block;
+  padding: 6px 15px;
 }
 
 h4{

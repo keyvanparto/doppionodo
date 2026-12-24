@@ -15,9 +15,22 @@ body, html {
 
 }
 
+/* Prima schermata: il carosello occupa tutta la larghezza e l'altezza dello schermo
+   (meno la navbar); le foto sono tagliate per riempirla (object-fit: cover più sotto). */
 .carousel-inner {
-  width: 60%;
-  margin: auto;
+  width: 100%;
+  height: calc(100vh - 80px);
+  min-height: 540px;
+  max-height: 880px;
+}
+
+.carousel-item,
+.carousel-item picture {
+  height: 100%;
+}
+
+.carousel-item picture {
+  display: block;
 }
 
 p {
@@ -28,96 +41,18 @@ p {
   text-shadow: 0 0 #bebebe;
 }
 
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-}
-
-
-.overlay .testo-slide {
-  text-align: unset !important;
-  font-family: 'Cormorant Garamond', serif;
-  color: white;
-  text-shadow: 2px 2px 15px #000000;
-  font-weight: 600;
-  font-size: 100px;
-  position: absolute;
-  left: 30px;
-  opacity: 0;
-}
-
-.overlay2 {
-  position: absolute;
-
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-}
-.overlay2 .testo-slide {
-  text-align: right;
-  font-family: 'Cormorant Garamond', serif;
-  color: white;
-  text-shadow: 2px 2px 15px #000000;
-  font-weight: 600;
-  font-size: 100px;
-  position: absolute;
-  right: 40px;
-  opacity: 0;
-  bottom: 0;
-
-}
-
-.overlay3 {
-  position: absolute;
-
-  left: 0;
-  width: 100%;
-  height: 100%;
-
-}
-.overlay3 .testo-slide {
-  font-family: 'Cormorant Garamond', serif;
-  color: white;
-  text-shadow: 2px 2px 15px #000000;
-  font-weight: 600;
-  font-size: 100px;
-  position: absolute;
-  opacity: 0;
-  bottom: 100px;
-  right: 40px;
-
-}
-
-.overlay3 #text4 {
-  text-align: right;
-  font-family: 'Cormorant Garamond', serif;
-  color: white;
-  text-shadow: 2px 2px 15px #000000;
-  font-weight: 600;
-  font-size: 60px;
-  position: absolute;
-  right: 40px;
-  opacity: 0;
-  bottom: 20px;
-
-}
 .carousel {
   padding-top: 80px;
   background: #1a1a1a; /* occupa lo spazio della foto finché non arriva */
+  isolation: isolate; /* testo, sfumatura e frecce restano sotto la navbar e il menu aperto */
 
 }
 
 .sliding {
-  margin-left: auto;
-  margin-right: auto;
-  width: 80%;
-  height: 70vh;
-  }
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
   .main-content {
     min-height:100%;
@@ -140,10 +75,12 @@ p {
     transition: 1.6s ;
   }
 
+  /* Frecce strette ai bordi, sotto la navbar, senza sfondo: non coprono il testo */
   .carousel-control-next, .carousel-control-prev {
-    background: linear-gradient(0deg, #4b4b4b,#000000);
+    top: 80px;
+    width: 72px;
+    z-index: 4;
     opacity: unset;
-    width: 20%;
     }
 
     .carousel-control-next-icon, .carousel-control-prev-icon {
@@ -151,8 +88,11 @@ p {
       height: 3rem;
     }
 
+    .carousel-control-next-icon, .carousel-control-prev-icon {
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .9));
+    }
+
     .carousel-control-next:focus, .carousel-control-next:hover, .carousel-control-prev:focus, .carousel-control-prev:hover {
-      background: linear-gradient(360deg, #5b5b5b,#000000);
       opacity: 1;
     }
 
@@ -160,8 +100,8 @@ p {
   .carousel-fade .active.carousel-item-end {
     transition: opacity 0s 1.6s;
   }
-/* .testo-slide e .titolo-principale-sezione erano h1: mantengono lo stesso aspetto */
-h1, .testo-slide, h2.titolo-principale-sezione {
+/* .titolo-principale-sezione era un h1: mantiene lo stesso aspetto */
+h1, h2.titolo-principale-sezione {
   color: rgb(0, 0, 0);
   padding-top: 1%;
   font-family: 'Philosopher', sans-serif;
@@ -223,20 +163,6 @@ hr { display: block; height: 30px;
   height: 100%;
 }
 
-@media (max-width: 1370px) {
-  .carousel-inner {
-    width: 100%;
-  }
-  .carousel-control-next:focus, .carousel-control-next:hover, .carousel-control-prev:focus, .carousel-control-prev:hover {
-    background:none;
-    opacity: 1;
-}
-  .carousel-control-next, .carousel-control-prev {
-    background: none;
-    opacity: unset;
-    }
-}
-
 @media (max-width: 1000px) {
   .column {
     flex: none;
@@ -247,81 +173,129 @@ hr { display: block; height: 30px;
   }
 }
 
-@media (max-width: 1200px) {
-  .overlay .testo-slide {
-    font-size: 70px;
-
-  }
-
-  .overlay2 .testo-slide {
-    font-size: 70px;
-
-  }
-
-  .overlay3 .testo-slide {
-
-    font-size: 70px;
-
-  
-  }
-  
-  .overlay3 #text4 {
-
-    font-size: 40px;
-    bottom: 20px;
-  
-  }
+/* Testo fisso sopra il carosello: titolo, via, orari e pulsanti, in basso a sinistra.
+   Sfumatura leggera solo dietro al testo; la leggibilità la dà soprattutto l'ombra delle lettere. */
+.carousel-inner {
+  position: relative;
 }
 
-@media (max-width: 800px) {
-  .overlay .testo-slide {
-    font-size: 45px;
-
-  }
-
-  .overlay2 .testo-slide {
-    font-size: 45px;
-
-  }
-
-  .overlay3 .testo-slide {
-
-    font-size: 45px;
-    bottom:60px;
-  
-  }
-  
-  .overlay3 #text4 {
-
-    font-size: 30px;
-    bottom: 15px;
-  
-  }
+.carousel-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 65% 75% at 0% 100%, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .25) 55%, rgba(0, 0, 0, 0) 100%);
 }
 
-@media (max-width: 500px) {
+.hero-testo {
+  position: absolute;
+  left: 96px;
+  bottom: 11%;
+  max-width: 680px;
+  z-index: 3;
+  color: #fff;
+  text-align: left;
+}
 
-  .overlay3 #text3 {
+.hero-testo h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.2vw, 4.8rem);
+  line-height: 1.05;
+  margin: 0 0 14px;
+  padding: 0;
+  color: #fff;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 2px 18px rgba(0, 0, 0, .75);
+}
 
+.hero-sotto,
+.hero-orari {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .8);
+}
+
+.hero-sotto {
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+}
+
+.hero-orari {
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.35;
+  margin-top: 10px;
+}
+
+.hero-pulsanti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 30px;
+  border-radius: 4px;
+  font-family: 'Philosopher', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: .5px;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+
+.hero-btn-pieno {
+  background: #f2ece3;
+  color: #000;
+  border: 2px solid #f2ece3;
+}
+
+.hero-btn-vuoto {
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+.hero-btn-pieno:hover,
+.hero-btn-vuoto:hover {
+  background: #fff;
+  color: #000;
+}
+
+.hero-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .carousel-inner {
+    height: calc(100svh - 80px);
+    min-height: 560px;
+  }
+  .carousel-inner::after {
+    background: linear-gradient(0deg, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, .3) 35%, rgba(0, 0, 0, 0) 60%);
+  }
+  .carousel-control-next, .carousel-control-prev {
+    width: 48px;
+    align-items: flex-start;
+    padding-top: 30vh;
+  }
+  .hero-testo {
+    left: 20px;
     right: 20px;
-  
+    bottom: 28px;
   }
-  .overlay3 #text4 {
-
-    right: 20px;
-  
+  .hero-pulsanti {
+    gap: 10px;
   }
-}
-
-@media (max-width: 420px) {
-  
-  .overlay3 .testo-slide {
-
-    font-size: 45px;
-    bottom:90px;
-  
+  .hero-btn {
+    flex: 1;
+    padding: 10px 14px;
   }
-
 }
 
 /* Sezione "Dove siamo" e "Contatti" */
@@ -413,60 +387,16 @@ hr { display: block; height: 30px;
   font-weight: bold;
 }
 
-/* Riquadro "su appuntamento": cornice doppia su fondo sabbia.
-   Su schermi stretti sta tra Indirizzo e Orari (ordine dell'HTML),
-   su desktop va in fondo, centrato sotto le tre colonne. */
-.appuntamento,
-.appuntamento * {
-  font-family: 'Cormorant Garamond', serif;
-}
-
-.appuntamento {
+/* Riquadro "su appuntamento" (aspetto in style_appuntamento.css): su schermi stretti
+   sta tra Indirizzo e Orari (ordine dell'HTML), da 1200 px in su sotto le tre colonne. */
+.contatti-griglia .appuntamento {
   grid-column: 1 / -1;
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 22px 20px;
-  border: 3px double #000;
-  border-radius: 4px;
-  background: #f2ece3;
-  text-align: center;
-}
-
-.appuntamento-frase {
-  display: block;
-  font-size: 2.1em;
-  font-style: italic;
-  line-height: 1.3;
-}
-
-.appuntamento-tel {
-  display: block;
-  font-size: 1.45em;
-  margin-top: 6px;
-}
-
-.appuntamento a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 @media (min-width: 1200px) {
-  .appuntamento {
+  .contatti-griglia .appuntamento {
     order: 1;
-  }
-}
-
-@media (max-width: 500px) {
-  .appuntamento-frase {
-    font-size: 1.6em;
-  }
-  .appuntamento-frase br {
-    display: none;
-  }
-  .appuntamento-tel {
-    font-size: 1.25em;
   }
 }
 
@@ -484,4 +414,151 @@ hr { display: block; height: 30px;
   .js .sliding {
     transition: none;
   }
+}
+
+/* Foto nuove del carosello: tagliate per riempire lo spazio, non stirate */
+.nuova .sliding {
+  object-fit: cover;
+}
+.caccia .sliding {
+  object-position: 78% 60%;
+}
+.animali .sliding {
+  object-position: 50% 60%;
+}
+.sala .sliding {
+  object-position: 32% 60%;
+}
+
+/* Sezione foto: la sala e alcuni tappeti */
+.galleria {
+  padding: 1% 5% 0;
+  text-align: center;
+}
+.galleria-intro {
+  max-width: 620px;
+  margin: 1rem auto 2rem;
+}
+.galleria-tappeti {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2.6rem 1.8rem;
+  max-width: 1180px;
+  margin: 0 auto 4rem;
+}
+.galleria-tappeti a {
+  flex: 0 0 calc((100% - 4 * 1.8rem) / 5);
+  cursor: zoom-in;
+  transition: transform .25s;
+}
+/* sette tappeti: quattro e tre, larghi come quelli del gruppo sopra */
+.galleria-sette {
+  padding: 0 10%;
+}
+.galleria-sette a {
+  flex-basis: calc((100% - 3 * 1.8rem) / 4);
+}
+.galleria h3 {
+  margin: 3rem 0 2rem;
+}
+.galleria-tappeti a:hover, .galleria-tappeti a:focus-visible {
+  transform: scale(1.04);
+}
+.galleria-tappeti img {
+  display: block;
+  width: 100%;
+  height: 270px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .28));
+}
+.galleria-nota {
+  max-width: 620px;
+  margin: -.8rem auto 2.2rem;
+}
+.galleria-tappeti.galleria-namakdan {
+  max-width: 620px;
+  gap: 2rem 4rem;
+}
+.galleria-tappeti.galleria-namakdan a {
+  flex: 0 1 calc((100% - 4rem) / 2);
+}
+.galleria-tappeti.galleria-namakdan img {
+  height: 330px;
+}
+@media (max-width: 640px) {
+  .galleria-tappeti.galleria-namakdan {
+    gap: 1.2rem;
+  }
+  .galleria-tappeti.galleria-namakdan a {
+    flex-basis: calc((100% - 1.2rem) / 2);
+  }
+  .galleria-tappeti.galleria-namakdan img {
+    height: 230px;
+  }
+}
+.galleria-zoom {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: 94vw;
+  max-height: 94vh;
+  overflow: visible;
+}
+.galleria-zoom::backdrop {
+  background: rgba(0, 0, 0, .88);
+}
+.galleria-zoom img {
+  display: block;
+  max-width: 92vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+}
+.galleria-chiudi {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+@media (max-width: 1000px) {
+  .galleria-tappeti a {
+    flex-basis: calc((100% - 3 * 1.8rem) / 4);
+  }
+  .galleria-sette {
+    padding: 0;
+  }
+}
+@media (max-width: 640px) {
+  .galleria-tappeti {
+    gap: 2rem 1.2rem;
+  }
+  .galleria-tappeti a {
+    flex-basis: calc((100% - 1.2rem) / 2);
+  }
+  .galleria-tappeti img {
+    height: 250px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galleria-tappeti a {
+    transition: none;
+  }
+}
+
+/* La facciata di giorno in "Dove siamo", per riconoscere il negozio */
+.foto-negozio {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 1.5rem auto 2.5rem;
 }

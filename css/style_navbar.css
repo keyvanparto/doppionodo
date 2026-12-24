@@ -175,13 +175,19 @@ input[type="checkbox"] {
     width: 100%;
     text-align: center;
     display: block;
-    transition: all 0.3s ease;
+    /* Chiuso, il menu è fuori schermo ma le voci (width 100% + margin) sporgevano di 40 px
+       sul bordo sinistro, invisibili, e rubavano i tocchi: da chiuso non è visibile né
+       raggiungibile con il tasto Tab. visibility cambia solo a fine animazione. */
+    visibility: hidden;
+    transition: all 0.3s ease, visibility 0s linear 0.3s;
 
   }
 
   #click:checked ~ ul{
     left: 0;
     height:100%;
+    visibility: visible;
+    transition: all 0.3s ease, visibility 0s;
 
   }
   nav ul li{

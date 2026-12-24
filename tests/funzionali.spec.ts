@@ -79,7 +79,7 @@ test.describe('Navigazione', () => {
     if (isMobile || (page.viewportSize()?.width ?? 0) < 1440) {
       await page.locator('label.menu-btn i').click();
     }
-    for (const name of ['Home', 'Chi siamo', 'Restauro', 'Lavaggio', 'Dove siamo', 'Contatti']) {
+    for (const name of ['Home', 'Chi siamo', 'Tappeti', 'Restauro', 'Lavaggio', 'Dove siamo', 'Contatti']) {
       await expect(page.locator('nav ul').getByRole('link', { name, exact: true })).toBeVisible();
     }
   });
@@ -117,6 +117,17 @@ test.describe('Navigazione', () => {
   });
 });
 
+test('su mobile il menu chiuso non copre il bordo sinistro dello schermo', async ({ page, issues, isMobile }) => {
+  test.skip(!isMobile, 'il menu a scomparsa esiste solo sotto i 1024 px');
+  await openPage(page, '/');
+  for (const y of [200, 400, 600]) {
+    const dentroIlMenu = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('nav ul'), [20, y]);
+    expect(dentroIlMenu, `a x=20, y=${y} il tocco va al menu chiuso`).toBe(false);
+  }
+  await page.locator('label.menu-btn i').click();
+  await expect(page.locator('nav ul').getByRole('link', { name: 'Restauro' })).toBeVisible();
+});
+
 test.describe('Carosello', () => {
   test('ha 3 slide e i pulsanti avanti/indietro funzionano', async ({ page, issues }) => {
     await openPage(page, '/');
@@ -135,9 +146,23 @@ test.describe('Carosello', () => {
     await expect(carousel.locator('.carousel-item.active')).toHaveCount(1);
   });
 
-  test('il testo della prima slide compare', async ({ page, issues }) => {
+  test('sopra le foto ci sono titolo, orari e i pulsanti Chiama e Come arrivare', async ({ page, issues }) => {
     await openPage(page, '/');
-    await expect(page.locator('#text1')).toHaveCSS('opacity', '1', { timeout: 5000 });
+    const testo = page.locator('#carouselExampleFade .hero-testo');
+    await expect(testo.locator('h1')).toHaveText('Tappeti persiani e caucasici a Genova');
+    await expect(testo).toContainText("via Ippolito d'Aste 26/R");
+    await expect(testo).toContainText('Anche su appuntamento');
+    await expect(testo.getByRole('link', { name: 'Chiama' })).toHaveAttribute('href', 'tel:+393472603538');
+    await expect(testo.getByRole('link', { name: 'Come arrivare' })).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+    await expect(testo).toBeInViewport();
+  });
+
+  test('il carosello occupa tutta la larghezza, senza bande ai lati', async ({ page, issues }) => {
+    await page.setViewportSize({ width: 2300, height: 1000 });
+    await openPage(page, '/');
+    const foto = (await page.locator('#carouselExampleFade .carousel-item.active img').boundingBox())!;
+    expect(foto.x).toBe(0);
+    expect(Math.round(foto.width)).toBe(await page.evaluate(() => document.documentElement.clientWidth));
   });
 });
 
@@ -437,11 +462,11 @@ test.describe('Peso delle immagini', () => {
     page.on('request', r => { if (/sliding_images/.test(r.url())) richieste.push({ url: r.url(), t: Date.now() }); });
     page.on('load', () => { loadAt = Date.now(); });
     await openPage(page, '/');
-    const prima = richieste.filter(r => /principale/.test(r.url));
+    const prima = richieste.filter(r => /caccia/.test(r.url));
     expect(prima.length, 'foto della prima slide').toBe(1);
     // le altre due vengono chieste dopo l'evento load
-    await expect.poll(() => richieste.filter(r => /negozio_(dentro|fuori)/.test(r.url)).length).toBe(2);
-    for (const r of richieste.filter(r => /negozio_(dentro|fuori)/.test(r.url))) expect(r.t, r.url).toBeGreaterThanOrEqual(loadAt);
+    await expect.poll(() => richieste.filter(r => /(animali|sala)(_media|_piccola)?\.jpg/.test(r.url)).length).toBe(2);
+    for (const r of richieste.filter(r => /(animali|sala)(_media|_piccola)?\.jpg/.test(r.url))) expect(r.t, r.url).toBeGreaterThanOrEqual(loadAt);
     // e arrivano prima che il carosello ci passi: alla seconda slide la foto è già pronta
     await expect(page.locator('#carouselExampleFade .carousel-item.second img')).toHaveJSProperty('complete', true);
   });
@@ -449,7 +474,7 @@ test.describe('Peso delle immagini', () => {
   test('nessuna immagine è molto più grande di quanto serve', async ({ request }) => {
     // limiti: logo largo al massimo 1200 px, foto al massimo 1920 px; peso massimo 450 KB
     const files = ['images/logo.png', 'images/not_found.jpg', 'images/restauro/tappeto-prima.jpg', 'images/restauro/tappeto-dopo.jpg',
-      ...['principale', 'negozio_dentro', 'negozio_fuori'].flatMap(n => [`images/sliding_images/${n}.jpg`, `images/sliding_images/${n}_media.jpg`, `images/sliding_images/${n}_piccola.jpg`])];
+      ...['caccia', 'animali', 'sala'].flatMap(n => [`images/sliding_images/${n}.jpg`, `images/sliding_images/${n}_media.jpg`, `images/sliding_images/${n}_piccola.jpg`])];
     for (const f of files) {
       const res = await request.get('/' + f);
       expect(res.status(), f).toBe(200);
@@ -513,7 +538,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     }, id).catch(() => 'pagina in caricamento'), { message: `#${id} appena sotto la navbar`, timeout: 10_000 }).toBe('ok');
   }
 
-  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
+  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
     test(`menu: "${name}"`, async ({ page, issues, isMobile }) => {
       await openPage(page, '/index.html');
       if (isMobile) await page.locator('label.menu-btn i').click();
@@ -522,7 +547,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     });
   }
 
-  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Servizi', 'servizi']]) {
+  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo']]) {
     test(`footer: "${name}"`, async ({ page, issues }) => {
       await openPage(page, '/');
       await page.locator('footer').getByRole('link', { name, exact: true }).click();
@@ -578,11 +603,20 @@ test.describe('Menu alle varie larghezze', () => {
 });
 
 test.describe('Footer', () => {
-  test('sul footer impilato le voci Home / Chi siamo / Servizi sono vicine ma facili da toccare', async ({ page, issues }) => {
+  for (const path of ['/', '/policy.html']) {
+    test(`${path}: le voci del footer sono quelle del menu in alto, senza Contatti`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const menu = await page.locator('nav ul a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!.replace(/^#/, '/#')]));
+      const footer = await page.locator('.footer-right i a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!]));
+      expect(footer).toEqual(menu.filter(([nome]) => nome !== 'Contatti'));
+    });
+  }
+
+  test('le voci del footer sono vicine ma facili da toccare', async ({ page, issues }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await openPage(page, '/');
     const voci = page.locator('.footer-right i a');
-    await expect(voci).toHaveCount(3);
+    await expect(voci).toHaveCount(6);
     const box = await voci.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, h: r.height })));
     for (const b of box) expect(b.h, 'area di tocco di almeno 44 px').toBeGreaterThanOrEqual(44);
     for (let i = 1; i < box.length; i++) {

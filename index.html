@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="css/style_navbar.css">
   <link rel="stylesheet" href="css/style_footer.css">
     <link rel="stylesheet" href="css/style_home.css">
+    <link rel="stylesheet" href="css/style_appuntamento.css">
 
   <script type="application/ld+json">
   {
@@ -115,6 +116,7 @@
       <ul>
         <li><a href="/">Home</a></li>
         <li><a href="/#chi-siamo" id="link-chi-siamo">Chi siamo</a></li>
+        <li><a href="/#galleria" id="link-tappeti">Tappeti</a></li>
         <li><a href="/#restauro" id="link-restauro">Restauro</a></li>
         <li><a href="/#lavaggio" id="link-lavaggio">Lavaggio</a></li>
         <li><a href="#dove_siamo" id="link-dove-siamo">Dove siamo</a></li>
@@ -135,44 +137,40 @@
       </script>
     
     </nav>
-
-    <h1 class="visually-hidden">Doppio Nodo – Tappeti persiani a Genova: vendita, restauro e lavaggio</h1>
-    <div id="carouselExampleFade" class="carousel slide carousel-fade" data-touch="true" data-bs-ride="carousel" data-bs-interval=3000 tabindex="0" aria-label="Foto del negozio (frecce sinistra e destra per scorrere)">
+    <div id="carouselExampleFade" class="carousel slide carousel-fade" data-touch="true" data-bs-ride="carousel" data-bs-interval="6500" tabindex="0" aria-label="Foto del negozio (frecce sinistra e destra per scorrere)">
       <div class="carousel-inner">
-        <div class="carousel-item active first">
-          <div class="overlay">
-            <div class="h1 testo-slide" id="text1"> I nostri tappeti...</div> 
-          </div>
-          <picture>            
-            <source media="(min-width:1200px)" srcset="images/sliding_images/principale.jpg" class="sliding">
-            <source media="(min-width:576px)" srcset="images/sliding_images/principale_media.jpg" class="sliding">
-            <img class="d-block w-100 sliding" src="images/sliding_images/principale_piccola.jpg" fetchpriority="high" alt="Interno del negozio Doppio Nodo a Genova: tappeti persiani e kilim appesi alle pareti ed esposti sui tavoli">
-          </picture>
-        </div>
-        
-        <div class="carousel-item second" data-bs-interval="3000">
-          
-            <div class="overlay2">
-                <div class="h1 testo-slide" id="text2"> ...raccontano una storia.</div>
-              </div>
-            <picture>
-              <source media="(min-width:1200px)" srcset="images/sliding_images/negozio_dentro.jpg" class="sliding">
-              <source media="(min-width:576px)" srcset="images/sliding_images/negozio_dentro_media.jpg" class="sliding">
-              <img class="d-block w-100 sliding" src="images/sliding_images/negozio_dentro_piccola.jpg" loading="lazy" alt="Sala del negozio Doppio Nodo con tappeti orientali appesi, cuscini e lampade in vetro colorato" >
+        <div class="carousel-item active first nuova caccia">
+          <picture>
+            <source media="(min-width:1200px)" srcset="images/sliding_images/caccia.jpg">
+            <source media="(min-width:576px)" srcset="images/sliding_images/caccia_media.jpg">
+            <img class="d-block w-100 sliding" src="images/sliding_images/caccia_piccola.jpg" fetchpriority="high" alt="Angolo del negozio Doppio Nodo a Genova con una lampada accesa, la scrivania da lavoro e un tappeto con scene di caccia alla parete">
           </picture>
         </div>
 
-        <div class="carousel-item third" data-bs-interval="8000">
-         
-          <div class="overlay3">
-                <div class="h1 testo-slide" id="text3"> Da più di 30 anni</div>
-                <div class="h1 testo-slide" id="text4"> Genova, via Ippolito d'Aste 26/R</div>
-              </div>
-            <picture>
-              <source media="(min-width:1200px)" srcset="images/sliding_images/negozio_fuori.jpg" class="sliding">
-              <source media="(min-width:576px)" srcset="images/sliding_images/negozio_fuori_media.jpg" class="sliding">
-              <img class="d-block w-100 sliding" src="images/sliding_images/negozio_fuori_piccola.jpg" loading="lazy" alt="Le vetrine del negozio Doppio Nodo in via Ippolito d'Aste 26/R a Genova, di sera">
+        <div class="carousel-item second nuova animali">
+          <picture>
+            <source media="(min-width:1200px)" srcset="images/sliding_images/animali.jpg">
+            <source media="(min-width:576px)" srcset="images/sliding_images/animali_media.jpg">
+            <img class="d-block w-100 sliding" src="images/sliding_images/animali_piccola.jpg" loading="lazy" alt="Tappeto blu con animali appeso nel negozio Doppio Nodo, con cuscini kilim e una pila di tappeti">
           </picture>
+        </div>
+
+        <div class="carousel-item third nuova sala">
+            <picture>
+              <source media="(min-width:1200px)" srcset="images/sliding_images/sala.jpg" class="sliding">
+              <source media="(min-width:576px)" srcset="images/sliding_images/sala_media.jpg" class="sliding">
+              <img class="d-block w-100 sliding" src="images/sliding_images/sala_piccola.jpg" loading="lazy" alt="La sala del negozio Doppio Nodo, con tappeti e kilim appesi alle pareti e stesi sui tavoli">
+          </picture>
+        </div>
+        <!-- Testo fisso sopra il carosello: resta fermo mentre le foto scorrono -->
+        <div class="hero-testo">
+          <h1>Tappeti persiani e caucasici a Genova</h1>
+          <div class="hero-sotto">Da più di 30 anni in via Ippolito d'Aste 26/R</div>
+          <div class="hero-orari">Martedì – sabato<br>10:00 – 18:00<br>Anche su appuntamento</div>
+          <div class="hero-pulsanti">
+            <a class="hero-btn hero-btn-pieno" href="tel:+393472603538">Chiama</a>
+            <a class="hero-btn hero-btn-vuoto" href="https://maps.app.goo.gl/56WNiNqkpHKAGqkCA" target="_blank" rel="noopener">Come arrivare</a>
+          </div>
         </div>
 
 
@@ -227,6 +225,44 @@
           <br><br> 
           <hr>
         </div>
+
+        <section class="galleria" id="galleria" aria-labelledby="titolo-galleria">
+          <h2 id="titolo-galleria">Alcuni dei nostri tappeti</h2>
+          <p class="galleria-intro">Qualche esempio di quello che potete trovare in negozio. Ogni pezzo è unico: venite a vederli dal vivo.</p>
+          <h3>Antichi, anche da collezione</h3>
+          <div class="galleria-tappeti">
+            <a href="images/galleria/tre-medaglioni.webp" aria-label="Ingrandisci: Tappeto a fondo blu con tre medaglioni e bordi a motivi geometrici"><img src="images/galleria/tre-medaglioni_piccola.webp" width="305" height="520" loading="lazy" alt="Tappeto a fondo blu con tre medaglioni e bordi a motivi geometrici"></a>
+            <a href="images/galleria/rosso-giallo.webp" aria-label="Ingrandisci: Tappeto rosso con bordo a zigzag giallo e fiori ottagonali"><img src="images/galleria/rosso-giallo_piccola.webp" width="336" height="520" loading="lazy" alt="Tappeto rosso con bordo a zigzag giallo e fiori ottagonali"></a>
+            <a href="images/galleria/fondo-nero.webp" aria-label="Ingrandisci: Tappeto a fondo nero con motivi geometrici e bordo rosa e azzurro"><img src="images/galleria/fondo-nero_piccola.webp" width="295" height="520" loading="lazy" alt="Tappeto a fondo nero con motivi geometrici e bordo rosa e azzurro"></a>
+            <a href="images/galleria/due-medaglioni.webp" aria-label="Ingrandisci: Tappeto blu con due grandi medaglioni rossi a gradini"><img src="images/galleria/due-medaglioni_piccola.webp" width="349" height="520" loading="lazy" alt="Tappeto blu con due grandi medaglioni rossi a gradini"></a>
+            <a href="images/galleria/rosa.webp" aria-label="Ingrandisci: Tappeto rosa con medaglione centrale a rombo e bordo chiaro"><img src="images/galleria/rosa_piccola.webp" width="262" height="520" loading="lazy" alt="Tappeto rosa con medaglione centrale a rombo e bordo chiaro"></a>
+            <a href="images/galleria/sei-medaglioni.webp" aria-label="Ingrandisci: Tappeto con sei medaglioni ottagonali su fondo rosso e blu"><img src="images/galleria/sei-medaglioni_piccola.webp" width="360" height="470" loading="lazy" alt="Tappeto con sei medaglioni ottagonali su fondo rosso e blu"></a>
+            <a href="images/galleria/blu.webp" aria-label="Ingrandisci: Tappeto lungo e stretto a fondo blu con tre medaglioni a stella"><img src="images/galleria/blu_piccola.webp" width="208" height="520" loading="lazy" alt="Tappeto lungo e stretto a fondo blu con tre medaglioni a stella"></a>
+            <a href="images/galleria/animali.webp" aria-label="Ingrandisci: Tappeto rosso e blu con tre rombi centrali e piccoli animali"><img src="images/galleria/animali_piccola.webp" width="312" height="520" loading="lazy" alt="Tappeto rosso e blu con tre rombi centrali e piccoli animali"></a>
+            <a href="images/galleria/tre-stelle.webp" aria-label="Ingrandisci: Tappeto blu con tre grandi medaglioni a stella"><img src="images/galleria/tre-stelle_piccola.webp" width="360" height="419" loading="lazy" alt="Tappeto blu con tre grandi medaglioni a stella"></a>
+            <a href="images/galleria/righe.webp" aria-label="Ingrandisci: Tessuto con due riquadri a rombi e fasce a righe colorate"><img src="images/galleria/righe_piccola.webp" width="260" height="520" loading="lazy" alt="Tessuto con due riquadri a rombi e fasce a righe colorate"></a>
+          </div>
+          <h3>Altri esemplari</h3>
+          <div class="galleria-tappeti galleria-sette">
+            <a href="images/galleria/cavalieri.webp" aria-label="Ingrandisci: Tappeto rosso con due cavalieri, animali e alberi in fiore"><img src="images/galleria/cavalieri_piccola.webp" width="360" height="502" loading="lazy" alt="Tappeto rosso con due cavalieri, animali e alberi in fiore"></a>
+            <a href="images/galleria/uccelli.webp" aria-label="Ingrandisci: Tappeto azzurro con medaglioni rossi e uccelli stilizzati"><img src="images/galleria/uccelli_piccola.webp" width="293" height="520" loading="lazy" alt="Tappeto azzurro con medaglioni rossi e uccelli stilizzati"></a>
+            <a href="images/galleria/floreale.webp" aria-label="Ingrandisci: Tappeto floreale con medaglione ovale blu notte e bordo rosa e crema"><img src="images/galleria/floreale_piccola.webp" width="343" height="520" loading="lazy" alt="Tappeto floreale con medaglione ovale blu notte e bordo rosa e crema"></a>
+            <a href="images/galleria/cervi.webp" aria-label="Ingrandisci: Tappeto blu con cervi, uccelli e fiori color avorio"><img src="images/galleria/cervi_piccola.webp" width="336" height="520" loading="lazy" alt="Tappeto blu con cervi, uccelli e fiori color avorio"></a>
+            <a href="images/galleria/rombi.webp" aria-label="Ingrandisci: Tappeto a rombi colorati con bordo bianco e nero a zigzag"><img src="images/galleria/rombi_piccola.webp" width="360" height="516" loading="lazy" alt="Tappeto a rombi colorati con bordo bianco e nero a zigzag"></a>
+            <a href="images/galleria/fondo-crema.webp" aria-label="Ingrandisci: Tappeto a fondo crema con medaglioni blu e bordo rosso scuro"><img src="images/galleria/fondo-crema_piccola.webp" width="329" height="520" loading="lazy" alt="Tappeto a fondo crema con medaglioni blu e bordo rosso scuro"></a>
+            <a href="images/galleria/piccoli-medaglioni.webp" aria-label="Ingrandisci: Tappeto rosso con file di piccoli medaglioni chiari"><img src="images/galleria/piccoli-medaglioni_piccola.webp" width="360" height="462" loading="lazy" alt="Tappeto rosso con file di piccoli medaglioni chiari"></a>
+          </div>
+          <h3>Namakdan</h3>
+          <p class="galleria-nota">Sono le borse in cui si teneva il sale, prezioso per le persone e per le greggi. Il collo lungo e stretto serviva a non farlo cadere. I pastori ne usavano di semplici; quelle più lavorate, come queste, stavano nelle case delle famiglie benestanti.</p>
+          <div class="galleria-tappeti galleria-namakdan">
+            <a href="images/galleria/namakdan-rombi.webp" aria-label="Ingrandisci: Namakdan, borsa del sale con motivo a rombi colorati, collo stretto e manico intrecciato"><img src="images/galleria/namakdan-rombi_piccola.webp" width="375" height="560" loading="lazy" alt="Namakdan, borsa del sale con motivo a rombi colorati, collo stretto e manico intrecciato"></a>
+            <a href="images/galleria/namakdan-giallo-rosso.webp" aria-label="Ingrandisci: Namakdan, borsa del sale con grande rombo rosso e giallo, collo stretto e frange"><img src="images/galleria/namakdan-giallo-rosso_piccola.webp" width="354" height="560" loading="lazy" alt="Namakdan, borsa del sale con grande rombo rosso e giallo, collo stretto e frange"></a>
+          </div>
+          <dialog class="galleria-zoom" id="galleria-zoom" aria-label="Foto ingrandita">
+            <button type="button" class="galleria-chiudi" aria-label="Chiudi la foto">&times;</button>
+          </dialog>
+          <hr>
+        </section>
 
         <h2 class="h1 titolo-principale-sezione" id="servizi"> I nostri servizi </h2>
         <br><br>
@@ -283,6 +319,10 @@
         <hr>
         <section id="dove_siamo" class="dove-siamo" aria-labelledby="titolo-dove-siamo">
           <h2 id="titolo-dove-siamo" class="titolo-sezione">Dove siamo</h2>
+          <picture>
+            <source media="(min-width:700px)" srcset="images/vetrina-di-sera.jpg">
+            <img class="foto-negozio" src="images/vetrina-di-sera_piccola.jpg" width="1014" height="772" loading="lazy" alt="Le vetrine del negozio Doppio Nodo in via Ippolito d'Aste 26/R a Genova, illuminate di sera">
+          </picture>
           <div class="contatti-griglia">
             <div class="contatti-blocco">
               <h3>Indirizzo</h3>
@@ -327,9 +367,14 @@
         <p>email: <a href="mailto:doppionodo.tappeti@gmail.com">doppionodo.tappeti@gmail.com</a></p>
       </div>
     
-      <div class="footer-right-wrapper">  <div class="footer-right">  <i><a href="/">Home</a></i>
+      <div class="footer-right-wrapper">
+        <div class="footer-right">
+          <i><a href="/">Home</a></i>
           <i><a href="/#chi-siamo" id="link-chi-siamo-footer">Chi siamo</a></i>
-          <i><a href="/#servizi" id="link-servizi">Servizi</a></i>
+          <i><a href="/#galleria" id="link-tappeti-footer">Tappeti</a></i>
+          <i><a href="/#restauro" id="link-restauro-footer">Restauro</a></i>
+          <i><a href="/#lavaggio" id="link-lavaggio-footer">Lavaggio</a></i>
+          <i><a href="/#dove_siamo" id="link-dove-siamo-footer">Dove siamo</a></i>
         </div>
       </div>
     
