@@ -43,7 +43,6 @@
   <link rel="stylesheet" href="css/style_navbar.css">
   <link rel="stylesheet" href="css/style_footer.css">
     <link rel="stylesheet" href="css/style_home.css">
-    <link rel="stylesheet" href="css/style_appuntamento.css">
 
   <script type="application/ld+json">
   {
@@ -137,12 +136,13 @@
       </script>
     
     </nav>
-    <div id="carouselExampleFade" class="carousel slide carousel-fade" data-touch="true" data-bs-ride="carousel" data-bs-interval="6500" tabindex="0" aria-label="Foto del negozio (frecce sinistra e destra per scorrere)">
+    <div id="carouselExampleFade" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="false" data-bs-keyboard="false" data-bs-touch="false" role="region" aria-label="Foto del negozio">
       <div class="carousel-inner">
         <div class="carousel-item active first nuova caccia">
           <picture>
             <source media="(min-width:1200px)" srcset="images/sliding_images/caccia.jpg">
             <source media="(min-width:576px)" srcset="images/sliding_images/caccia_media.jpg">
+            <source media="(max-width:575px) and (min-resolution:2dppx)" srcset="images/sliding_images/caccia_media.jpg">
             <img class="d-block w-100 sliding" src="images/sliding_images/caccia_piccola.jpg" fetchpriority="high" alt="Angolo del negozio Doppio Nodo a Genova con una lampada accesa, la scrivania da lavoro e un tappeto con scene di caccia alla parete">
           </picture>
         </div>
@@ -151,6 +151,7 @@
           <picture>
             <source media="(min-width:1200px)" srcset="images/sliding_images/animali.jpg">
             <source media="(min-width:576px)" srcset="images/sliding_images/animali_media.jpg">
+            <source media="(max-width:575px) and (min-resolution:2dppx)" srcset="images/sliding_images/animali_media.jpg">
             <img class="d-block w-100 sliding" src="images/sliding_images/animali_piccola.jpg" loading="lazy" alt="Tappeto blu con animali appeso nel negozio Doppio Nodo, con cuscini kilim e una pila di tappeti">
           </picture>
         </div>
@@ -159,6 +160,7 @@
             <picture>
               <source media="(min-width:1200px)" srcset="images/sliding_images/sala.jpg" class="sliding">
               <source media="(min-width:576px)" srcset="images/sliding_images/sala_media.jpg" class="sliding">
+              <source media="(max-width:575px) and (min-resolution:2dppx)" srcset="images/sliding_images/sala_media.jpg">
               <img class="d-block w-100 sliding" src="images/sliding_images/sala_piccola.jpg" loading="lazy" alt="La sala del negozio Doppio Nodo, con tappeti e kilim appesi alle pareti e stesi sui tavoli">
           </picture>
         </div>
@@ -176,14 +178,11 @@
 
       </div>
   
-      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Foto precedente</span>
-      </button>
-
-      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleFade" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Foto successiva</span>
+      <!-- Niente frecce: le foto scorrono da sole. Il pulsantino serve a chi vuole fermarle
+           (WCAG 2.2.2: un contenuto che si muove da solo deve potersi mettere in pausa). -->
+      <button class="carosello-pausa" type="button" aria-pressed="false" aria-label="Ferma lo scorrimento delle foto">
+        <svg class="icona-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <svg class="icona-avvia" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
       </button>
     </div>
 
@@ -197,8 +196,8 @@
 
         <div class = "paragraph">
         <p> 
-          <br>Doppio Nodo nasce dal sogno di un bambino.<br><br>
-          Ali Parto ha solo sei anni quando, guidato dallo zio, esplora le vie affollate dei bazar,
+          <br><span class="apertura">Doppio Nodo nasce dal sogno di un bambino.</span><br><br>
+          Ali ha solo sei anni quando, guidato dallo zio, esplora le vie affollate dei bazar,
           stringe amicizia con i mercanti e gli artigiani del posto e da loro impara tutti i segreti sull'arte
           del tappeto e del restauro, un mestiere antichissimo e affascinante.<br><br>
           Crescendo, il suo amore per questi preziosi tessuti diventa sempre più forte e dopo anni
@@ -260,6 +259,9 @@
           </div>
           <dialog class="galleria-zoom" id="galleria-zoom" aria-label="Foto ingrandita">
             <button type="button" class="galleria-chiudi" aria-label="Chiudi la foto">&times;</button>
+            <button type="button" class="galleria-freccia galleria-prec" aria-label="Tappeto precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+            <button type="button" class="galleria-freccia galleria-succ" aria-label="Tappeto successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+            <p class="galleria-conta" aria-live="polite"></p>
           </dialog>
           <hr>
         </section>
@@ -282,13 +284,15 @@
             più adatte per riportarlo in condizioni ottimali e per essere nuovamente calpestato. </p>
         </div>
 
-        <div class="row">
-          <div class="column">
-            <img src="images/restauro/tappeto-prima.jpg" width="997" height="473" loading="lazy" alt="Tappeto persiano prima del restauro: vello consumato e colori sbiaditi" style="width:100%;height:auto">
-          </div>
-          <div class="column">
-            <img src="images/restauro/tappeto-dopo.jpg" width="997" height="473" loading="lazy" alt="Lo stesso tappeto dopo il restauro: disegno e colori di nuovo integri" style="width:100%;height:auto">
-          </div>
+        <div class="row prima-dopo-home">
+          <figure class="column">
+            <img src="images/restauro/tappeto-prima.jpg" width="997" height="473" loading="lazy" alt="Tappeto persiano prima del restauro: vello consumato e colori sbiaditi">
+            <figcaption>Prima</figcaption>
+          </figure>
+          <figure class="column">
+            <img src="images/restauro/tappeto-dopo.jpg" width="997" height="473" loading="lazy" alt="Lo stesso tappeto dopo il restauro: disegno e colori di nuovo integri">
+            <figcaption>Dopo</figcaption>
+          </figure>
         </div>
         
         <br><br>
@@ -332,16 +336,14 @@
                 <a href="https://maps.app.goo.gl/56WNiNqkpHKAGqkCA" target="_blank" rel="noopener">Apri in Google Maps</a>
               </address>
             </div>
-            <div class="appuntamento">
-              <span class="appuntamento-frase">Siamo aperti anche su appuntamento,<br> anche fuori orario.</span>
-              <span class="appuntamento-tel">Chiamate il <a href="tel:+393472603538">347 260 3538</a></span>
-            </div>
-            <div class="contatti-blocco">
+            <div class="contatti-blocco orari-blocco">
               <h3>Orari</h3>
               <dl class="orari">
                 <dt>Martedì – sabato</dt><dd>10:00 – 18:00</dd>
                 <dt>Domenica e lunedì</dt><dd>Chiuso</dd>
+                <dt>Altri giorni e orari</dt><dd class="su-appuntamento">Su appuntamento</dd>
               </dl>
+              <a class="appuntamento-btn" href="tel:+393472603538">Chiama il 347 260 3538</a>
             </div>
             <div class="contatti-blocco" id="contatti">
               <h3>Contatti</h3>
@@ -357,35 +359,35 @@
       </div>
     </div>
 
-    <footer class="footer">
-
-      <div class="footer-left">
-        <h3>DOPPIO NODO</h3>
-        <p>Via Ippolito d'Aste, 26/R<br>
-          Genova, GE 16121</p>
-        <p>Tel: <a href="tel:+390103728283">0103728283</a> <br> Cell: <a href="tel:+393472603538">+39 3472603538</a></p>
-        <p>email: <a href="mailto:doppionodo.tappeti@gmail.com">doppionodo.tappeti@gmail.com</a></p>
-      </div>
-    
-      <div class="footer-right-wrapper">
-        <div class="footer-right">
-          <i><a href="/">Home</a></i>
-          <i><a href="/#chi-siamo" id="link-chi-siamo-footer">Chi siamo</a></i>
-          <i><a href="/#galleria" id="link-tappeti-footer">Tappeti</a></i>
-          <i><a href="/#restauro" id="link-restauro-footer">Restauro</a></i>
-          <i><a href="/#lavaggio" id="link-lavaggio-footer">Lavaggio</a></i>
-          <i><a href="/#dove_siamo" id="link-dove-siamo-footer">Dove siamo</a></i>
+    <footer class="footer-nuovo">
+      <div class="fn-alto">
+        <div class="fn-marchio">
+          <img src="images/logo.png" width="1200" height="267" loading="lazy" alt="Doppio Nodo">
+          <p>Tappeti persiani e caucasici a Genova.<br>Vendita, restauro e lavaggio.</p>
+        </div>
+        <div class="fn-col">
+          <h2>Negozio</h2>
+          <address>Via Ippolito d'Aste, 26/R<br>16121 Genova<br><a href="https://maps.app.goo.gl/56WNiNqkpHKAGqkCA" target="_blank" rel="noopener">Come arrivare</a></address>
+        </div>
+        <div class="fn-col">
+          <h2>Contatti</h2>
+          <address>Tel. <a href="tel:+390103728283">010 372 8283</a><br>Cell. <a href="tel:+393472603538">347 260 3538</a><br><a href="mailto:doppionodo.tappeti@gmail.com">doppionodo.tappeti@gmail.com</a></address>
+        </div>
+        <div class="fn-col">
+          <h2>Pagine</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/#chi-siamo">Chi siamo</a></li>
+            <li><a href="/#galleria">Tappeti</a></li>
+            <li><a href="/#restauro">Restauro</a></li>
+            <li><a href="/#lavaggio">Lavaggio</a></li>
+            <li><a href="/#dove_siamo">Dove siamo</a></li>
+          </ul>
         </div>
       </div>
-    
-      <div class="footer-bottom">
-        <p><a href="policy.html">PRIVACY POLICY</a></p>
-        <p><a href="policy.html#cookie" id="link-cookie">COOKIE POLICY</a></p><br><br>
-    
-      </div>
-      <div class="copyright">
-        <p>© Doppio Nodo di Parto Fathali · P.IVA 03296200102</p>
-    
+      <div class="fn-basso">
+        <span>© Doppio Nodo di Parto Fathali · P.IVA 03296200102</span>
+        <nav aria-label="Note legali"><a href="policy.html">Privacy policy</a><a href="policy.html#cookie" id="link-cookie">Cookie policy</a></nav>
       </div>
     </footer>
     

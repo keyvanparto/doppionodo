@@ -27,7 +27,7 @@ test.describe('Contenuti essenziali', () => {
     await expect(page.locator('#servizi')).toContainText('servizi');
     await expect(page.locator('#restauro')).toContainText('Restauro');
     await expect(page.locator('#lavaggio')).toContainText('Lavaggio');
-    await expect(page.getByText('Ali Parto')).toBeVisible();
+    await expect(page.getByText('Ali ha solo sei anni', { exact: false })).toBeVisible();
   });
 
   for (const path of PAGES) {
@@ -35,7 +35,7 @@ test.describe('Contenuti essenziali', () => {
       await openPage(page, path);
       const footer = page.locator('footer');
       await expect(footer).toContainText("Via Ippolito d'Aste");
-      await expect(footer).toContainText('0103728283');
+      await expect(footer).toContainText('010 372 8283');
       await expect(footer).toContainText('doppionodo.tappeti@gmail.com');
       await expect(footer).toContainText('03296200102');
     });
@@ -88,12 +88,18 @@ test.describe('Navigazione', () => {
     test.skip(!isMobile, 'solo mobile');
     await openPage(page, '/');
     const menu = page.locator('nav ul');
-    await expect(menu).not.toBeInViewport();
+    await expect(menu).toBeHidden();
     await page.locator('label.menu-btn i').click();
     await expect(page.locator('#click')).toBeChecked();
-    await expect(menu).toBeInViewport();
+    await expect(menu).toBeVisible();
+    // il pannello copre lo schermo dal bordo della barra fino in fondo, e la pagina dietro non scorre
+    const box = (await menu.boundingBox())!;
+    expect(box.y).toBe(80);
+    expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
     await menu.getByRole('link', { name: 'Restauro' }).click();
     await expect(page.locator('#click')).not.toBeChecked();
+    await expect(menu).toBeHidden();
     await expect(page.locator('#restauro')).toBeInViewport();
   });
 
@@ -102,7 +108,7 @@ test.describe('Navigazione', () => {
     if (isMobile) await page.locator('label.menu-btn i').click();
     await page.locator('nav ul').getByRole('link', { name: 'Chi siamo', exact: true }).click();
     await page.waitForTimeout(1000); // scorrimento animato
-    const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
+    const navBottom = await page.locator('body > nav').evaluate(n => n.getBoundingClientRect().bottom);
     const titleTop = await page.locator('#chi-siamo').evaluate(h => h.getBoundingClientRect().top);
     expect(titleTop).toBeGreaterThanOrEqual(navBottom);
     await expect(page.locator('#chi-siamo')).toBeInViewport();
@@ -128,22 +134,98 @@ test('su mobile il menu chiuso non copre il bordo sinistro dello schermo', async
   await expect(page.locator('nav ul').getByRole('link', { name: 'Restauro' })).toBeVisible();
 });
 
+test('restauro: le foto hanno le etichette Prima e Dopo e sono centrate', async ({ page, issues }) => {
+  await openPage(page, '/');
+  const figure = page.locator('#restauro ~ .prima-dopo-home figure');
+  await expect(figure.locator('figcaption')).toHaveText(['Prima', 'Dopo']);
+  const larghezza = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const f of await figure.locator('img').all()) {
+    await f.scrollIntoViewIfNeeded();
+    const b = (await f.boundingBox())!;
+    if (larghezza < 1000) expect(Math.abs(b.x - (larghezza - b.x - b.width)), 'margini uguali ai lati').toBeLessThan(2);
+  }
+});
+
+test.describe('Galleria dei tappeti', () => {
+  test('lo zoom passa al tappeto accanto con le frecce, la tastiera e il dito', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/');
+    const link = page.locator('.galleria-tappeti a');
+    const n = await link.count();
+    const zoom = page.locator('#galleria-zoom');
+    const foto = zoom.locator('img');
+    const conta = zoom.locator('.galleria-conta');
+    const href = async (i: number) => new URL((await link.nth(i).getAttribute('href'))!, page.url()).href;
+
+    await link.nth(2).click();
+    await expect(zoom).toBeVisible();
+    await expect(conta).toHaveText(`3 / ${n}`);
+    await expect(foto).toHaveJSProperty('src', await href(2));
+
+    await zoom.getByRole('button', { name: 'Tappeto successivo' }).click();
+    await expect(conta).toHaveText(`4 / ${n}`);
+    await expect(foto).toHaveJSProperty('src', await href(3));
+    await zoom.getByRole('button', { name: 'Tappeto precedente' }).click();
+    await expect(conta).toHaveText(`3 / ${n}`);
+
+    await page.keyboard.press('ArrowRight');
+    await expect(conta).toHaveText(`4 / ${n}`);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(conta).toHaveText(`1 / ${n}`);
+    // dal primo si torna all'ultimo
+    await page.keyboard.press('ArrowLeft');
+    await expect(conta).toHaveText(`${n} / ${n}`);
+    await expect(foto).toHaveAttribute('alt', (await link.nth(n - 1).locator('img').getAttribute('alt'))!);
+
+    if (isMobile) {
+      // dito da destra verso sinistra: tappeto successivo
+      await zoom.dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 300, clientY: 400 }] });
+      await zoom.dispatchEvent('touchend', { changedTouches: [{ identifier: 1, clientX: 120, clientY: 400 }] });
+      await expect(conta).toHaveText(`1 / ${n}`);
+    }
+
+    await zoom.getByRole('button', { name: 'Chiudi la foto' }).click();
+    await expect(zoom).toBeHidden();
+    await link.nth(0).click();
+    await page.keyboard.press('Escape');
+    await expect(zoom).toBeHidden();
+    expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
+  });
+});
+
 test.describe('Carosello', () => {
-  test('ha 3 slide e i pulsanti avanti/indietro funzionano', async ({ page, issues }) => {
+  test('ha 3 slide, nessuna freccia, e cambia foto da sola ogni 5 secondi', async ({ page, issues }) => {
+    await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-01T10:00:01'));
     await openPage(page, '/');
     const carousel = page.locator('#carouselExampleFade');
     await expect(carousel.locator('.carousel-item')).toHaveCount(3);
-    // ferma lo scorrimento automatico per un test deterministico
-    await carousel.hover();
-    const active = carousel.locator('.carousel-item.active');
-    const first = await active.getAttribute('class');
+    await expect(carousel.locator('.carousel-control-prev, .carousel-control-next')).toHaveCount(0);
+    const active = () => carousel.locator('.carousel-item.active');
+    await expect(active()).toHaveClass(/first/);
+    await page.clock.runFor(4_000);
+    await expect(active()).toHaveClass(/first/);
+    await page.clock.runFor(2_000);
+    await expect(active()).toHaveClass(/second/);
+  });
 
-    await carousel.locator('.carousel-control-next').click();
-    await expect(active).not.toHaveClass(first!);
-    await expect(carousel.locator('.carousel-item.active')).toHaveCount(1);
-
-    await carousel.locator('.carousel-control-prev').click();
-    await expect(carousel.locator('.carousel-item.active')).toHaveCount(1);
+  test('il pulsantino ferma lo scorrimento e lo fa ripartire', async ({ page, issues }) => {
+    await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-01T10:00:01'));
+    await openPage(page, '/');
+    const active = () => page.locator('#carouselExampleFade .carousel-item.active');
+    const pausa = page.locator('.carosello-pausa');
+    await expect(pausa).toHaveAccessibleName('Ferma lo scorrimento delle foto');
+    await pausa.click();
+    await expect(pausa).toHaveAttribute('aria-pressed', 'true');
+    await expect(pausa).toHaveAccessibleName('Fai scorrere le foto');
+    await page.clock.runFor(20_000);
+    await expect(active()).toHaveClass(/first/);
+    await pausa.click();
+    await page.clock.runFor(1_000);
+    await expect(active()).toHaveClass(/second/);
+    expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
   });
 
   test('sopra le foto ci sono titolo, orari e i pulsanti Chiama e Come arrivare', async ({ page, issues }) => {
@@ -232,36 +314,61 @@ test.describe('Dove siamo e contatti', () => {
     await expect(page.locator('#contatti')).toBeVisible();
   });
 
-  test('nella sezione Dove siamo c\'è il riquadro "su appuntamento", come sulla scheda Google', async ({ page, issues }) => {
+  test('negli orari di Dove siamo c\'è "Su appuntamento" con il pulsante Chiama, come sulla scheda Google', async ({ page, issues }) => {
     await openPage(page, '/');
-    const nota = page.locator('#dove_siamo .appuntamento');
-    await expect(nota).toContainText('anche su appuntamento, anche fuori orario');
-    await expect(nota.locator('a[href="tel:+393472603538"]')).toBeVisible();
+    const orari = page.locator('#dove_siamo .orari-blocco');
+    await expect(orari.locator('dt', { hasText: 'Altri giorni e orari' })).toBeVisible();
+    await expect(orari.locator('dd.su-appuntamento')).toHaveText('Su appuntamento');
+    const chiama = orari.getByRole('link', { name: 'Chiama il 347 260 3538' });
+    await expect(chiama).toHaveAttribute('href', 'tel:+393472603538');
+    const pulsante = (await chiama.boundingBox())!;
+    const dl = (await orari.locator('dl').boundingBox())!;
+    expect(pulsante.y, 'il pulsante sta sotto gli orari').toBeGreaterThan(dl.y + dl.height - 1);
+    expect(pulsante.height, 'pulsante facile da toccare').toBeGreaterThanOrEqual(44);
     const jsonld = await page.locator('script[type="application/ld+json"]').first().textContent();
     expect(JSON.parse(jsonld!).description).toContain('su appuntamento');
   });
 
   for (const width of [1280, 1440, 2300]) {
-    test(`a ${width} px la colonna Orari e il riquadro sono centrati sotto il titolo`, async ({ page, issues, isMobile }) => {
+    test(`a ${width} px la colonna Orari e il pulsante Chiama sono centrati sotto il titolo`, async ({ page, issues, isMobile }) => {
       test.skip(isMobile, 'su mobile le colonne sono una sotto l\'altra');
       await page.setViewportSize({ width, height: 900 });
       await openPage(page, '/');
       const centro = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return b.x + b.width / 2; };
       const pagina = await page.evaluate(() => document.documentElement.clientWidth / 2);
       expect(Math.abs(await centro('#dove_siamo .contatti-blocco >> nth=1') - pagina)).toBeLessThan(2);
-      expect(Math.abs(await centro('#dove_siamo .appuntamento') - pagina)).toBeLessThan(2);
+      expect(Math.abs(await centro('#dove_siamo .appuntamento-btn') - pagina)).toBeLessThan(2);
     });
   }
 
-  test('su mobile il riquadro "su appuntamento" sta tra Indirizzo e Orari', async ({ page, issues, isMobile }) => {
-    test.skip(!isMobile, 'su desktop il riquadro sta sotto le tre colonne');
+  for (const width of [700, 1000]) {
+    test(`a ${width} px Indirizzo e Contatti sono affiancati e Orari sta centrato sotto`, async ({ page, issues, isMobile }) => {
+      test.skip(isMobile, 'solo progetto desktop');
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // posizioni finali, senza il movimento leggero
+      await page.setViewportSize({ width, height: 900 });
+      await openPage(page, '/');
+      const blocchi = page.locator('#dove_siamo .contatti-blocco');
+      const indirizzo = (await blocchi.nth(0).boundingBox())!;
+      const orari = (await blocchi.nth(1).boundingBox())!;
+      const contatti = (await blocchi.nth(2).boundingBox())!;
+      expect(Math.abs(indirizzo.y - contatti.y), 'Indirizzo e Contatti sulla stessa riga').toBeLessThan(2);
+      expect(contatti.x).toBeGreaterThan(indirizzo.x + indirizzo.width - 1);
+      expect(orari.y).toBeGreaterThan(Math.max(indirizzo.y + indirizzo.height, contatti.y + contatti.height));
+      const pagina = await page.evaluate(() => document.documentElement.clientWidth / 2);
+      const chiama = (await page.locator('#dove_siamo .appuntamento-btn').boundingBox())!;
+      expect(Math.abs(chiama.x + chiama.width / 2 - pagina)).toBeLessThan(2);
+    });
+  }
+
+  test('su mobile Dove siamo mostra prima l\'indirizzo, poi gli orari, poi i contatti', async ({ page, issues, isMobile }) => {
+    test.skip(!isMobile, 'su desktop le tre colonne sono affiancate');
     await openPage(page, '/');
     const blocchi = page.locator('#dove_siamo .contatti-blocco');
     const indirizzo = (await blocchi.nth(0).boundingBox())!;
-    const nota = (await page.locator('#dove_siamo .appuntamento').boundingBox())!;
     const orari = (await blocchi.nth(1).boundingBox())!;
-    expect(nota.y).toBeGreaterThan(indirizzo.y + indirizzo.height);
-    expect(orari.y).toBeGreaterThan(nota.y + nota.height);
+    const contatti = (await blocchi.nth(2).boundingBox())!;
+    expect(orari.y).toBeGreaterThan(indirizzo.y + indirizzo.height);
+    expect(contatti.y).toBeGreaterThan(orari.y + orari.height);
   });
 
   for (const [name, id] of [['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
@@ -270,7 +377,7 @@ test.describe('Dove siamo e contatti', () => {
       if (isMobile) await page.locator('label.menu-btn i').click();
       await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
       await page.waitForTimeout(1000); // scorrimento animato
-      const navBottom = await page.locator('nav').evaluate(n => n.getBoundingClientRect().bottom);
+      const navBottom = await page.locator('body > nav').evaluate(n => n.getBoundingClientRect().bottom);
       const top = await page.locator(`#${id}`).evaluate(e => e.getBoundingClientRect().top);
       expect(top).toBeGreaterThanOrEqual(navBottom);
       await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -362,27 +469,6 @@ test.describe('Librerie', () => {
       expect(await page.evaluate(() => typeof (window as any).jQuery), 'window.jQuery').toBe('undefined');
     });
   }
-
-  test('le frecce della tastiera cambiano slide solo quando il carosello ha il focus', async ({ page, issues }) => {
-    // Orologio fermo: lo scorrimento automatico (ogni 3 s) non deve cambiare slide durante il test
-    await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
-    await page.clock.pauseAt(new Date('2026-01-01T10:00:01'));
-    await openPage(page, '/');
-    const active = () => page.locator('#carouselExampleFade .carousel-item.active');
-    await expect(active()).toHaveClass(/first/);
-    // senza focus sul carosello le frecce restano alla pagina
-    await page.keyboard.press('ArrowRight');
-    await page.clock.runFor(800);
-    await expect(active()).toHaveClass(/first/);
-    await page.locator('#carouselExampleFade').focus();
-    await page.keyboard.press('ArrowRight');
-    await page.clock.runFor(1000);
-    await expect(active()).toHaveClass(/second/);
-    await page.keyboard.press('ArrowLeft');
-    await page.clock.runFor(1000);
-    await expect(active()).toHaveClass(/first/);
-    expect(issues.pageErrors, 'errori JavaScript').toEqual([]);
-  });
 });
 
 test.describe('Font', () => {
@@ -421,9 +507,9 @@ test.describe('Velocità percepita', () => {
     await page.route(/\.jpe?g$/, async route => { await new Promise(r => setTimeout(r, 5000)); await route.continue(); });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#loading-screen')).toHaveCount(0);
-    await expect(page.locator('nav')).toBeVisible({ timeout: 1500 });
+    await expect(page.locator('body > nav')).toBeVisible({ timeout: 1500 });
     await expect(page.locator('#chi-siamo')).toBeVisible({ timeout: 1500 });
-    await expect(page.getByText('Ali Parto')).toBeVisible({ timeout: 1500 });
+    await expect(page.getByText('Ali ha solo sei anni', { exact: false })).toBeVisible({ timeout: 1500 });
   });
 
   test('la prima foto del carosello compare (dissolvenza completata) e ha la precedenza', async ({ page, issues }) => {
@@ -524,13 +610,19 @@ test.describe('SEO della pagina', () => {
 
 test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
   async function titoloSottoLaNavbar(page: import('@playwright/test').Page, id: string) {
-    // aspetta (fino a 10 s, lo scorrimento è animato) che il titolo sia appena sotto la navbar,
-    // o che la pagina sia arrivata in fondo e non possa scorrere oltre
+    // aspetta (fino a 10 s, lo scorrimento è animato) che la pagina sia ferma e che il titolo
+    // visibile sia appena sotto la navbar, o che la pagina sia arrivata in fondo e non possa scorrere oltre.
+    // Se l'ancora è una sezione si misura il suo titolo, che è quello che si vede.
     await expect.poll(() => page.evaluate(id => {
       const nav = document.querySelector('nav'), el = document.getElementById(id);
       if (!nav || !el) return 'pagina in caricamento'; // durante un cambio di pagina
+      const w = window as unknown as { __ultimoY?: number };
+      const fermo = w.__ultimoY === window.scrollY;
+      w.__ultimoY = window.scrollY;
+      if (!fermo) return 'la pagina sta scorrendo';
+      const titolo = el.matches('h1, h2, h3') ? el : (el.querySelector('h1, h2, h3') ?? el);
       const navBottom = nav.getBoundingClientRect().bottom;
-      const top = el.getBoundingClientRect().top;
+      const top = titolo.getBoundingClientRect().top;
       const inFondo = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
       if (top < navBottom) return `coperto dalla navbar (top ${Math.round(top)}, navbar fino a ${Math.round(navBottom)})`;
       if (top > navBottom + 80 && !inFondo) return `troppo in basso (top ${Math.round(top)})`;
@@ -602,12 +694,46 @@ test.describe('Menu alle varie larghezze', () => {
   }
 });
 
+test.describe('Movimento leggero', () => {
+  test('le parti compaiono quando ci si arriva, e ogni gruppo di tappeti compare tutto insieme', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const gruppo = page.locator('.galleria-tappeti').first();
+    await expect(gruppo).toHaveClass(/rivela/);
+    await expect(gruppo).not.toHaveClass(/visibile/);
+    // i singoli tappeti non hanno un ritardo proprio: niente effetto "uno alla volta"
+    const ritardi = await gruppo.locator('a').evaluateAll(as => as.map(a => getComputedStyle(a).transitionDelay));
+    expect(ritardi.every(r => r === '0s')).toBe(true);
+    expect(await gruppo.locator('.rivela').count()).toBe(0);
+    await gruppo.scrollIntoViewIfNeeded();
+    await expect(gruppo).toHaveClass(/visibile/);
+    await expect(gruppo).toHaveCSS('opacity', '1');
+  });
+
+  test('con "riduci movimento" tutto è subito visibile e fermo', async ({ page, issues }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPage(page, '/');
+    expect(await page.locator('.rivela').count()).toBe(0);
+    await expect(page.locator('footer .fn-col').first()).toHaveCSS('opacity', '1');
+  });
+});
+
 test.describe('Footer', () => {
   for (const path of ['/', '/policy.html']) {
+    test(`${path}: il footer ha logo, Negozio con "Come arrivare", Contatti, Pagine e note legali`, async ({ page, issues }) => {
+      await openPage(page, path);
+      const footer = page.locator('footer.footer-nuovo');
+      await expect(footer.getByRole('img', { name: 'Doppio Nodo' })).toBeVisible();
+      for (const titolo of ['Negozio', 'Contatti', 'Pagine']) await expect(footer.getByRole('heading', { name: titolo })).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'Come arrivare' })).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+      const legali = footer.getByRole('navigation', { name: 'Note legali' });
+      await expect(legali.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'policy.html');
+      await expect(legali.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', 'policy.html#cookie');
+    });
+
     test(`${path}: le voci del footer sono quelle del menu in alto, senza Contatti`, async ({ page, issues }) => {
       await openPage(page, path);
       const menu = await page.locator('nav ul a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!.replace(/^#/, '/#')]));
-      const footer = await page.locator('.footer-right i a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!]));
+      const footer = await page.locator('.fn-col ul a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!]));
       expect(footer).toEqual(menu.filter(([nome]) => nome !== 'Contatti'));
     });
   }
@@ -615,7 +741,7 @@ test.describe('Footer', () => {
   test('le voci del footer sono vicine ma facili da toccare', async ({ page, issues }) => {
     await page.setViewportSize({ width: 412, height: 900 });
     await openPage(page, '/');
-    const voci = page.locator('.footer-right i a');
+    const voci = page.locator('.fn-col ul a');
     await expect(voci).toHaveCount(6);
     const box = await voci.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: r.top, h: r.height })));
     for (const b of box) expect(b.h, 'area di tocco di almeno 44 px').toBeGreaterThanOrEqual(44);
@@ -652,10 +778,12 @@ test.describe('Privacy policy', () => {
 });
 
 test.describe('Accessibilità', () => {
-  test('i pulsanti del carosello hanno etichette in italiano', async ({ page, issues }) => {
+  test('il pulsante di pausa del carosello ha un\'etichetta in italiano e si raggiunge con Tab', async ({ page, issues }) => {
     await openPage(page, '/');
-    await expect(page.locator('.carousel-control-prev')).toHaveAccessibleName('Foto precedente');
-    await expect(page.locator('.carousel-control-next')).toHaveAccessibleName('Foto successiva');
+    const pausa = page.locator('.carosello-pausa');
+    await expect(pausa).toHaveAccessibleName('Ferma lo scorrimento delle foto');
+    const box = (await pausa.boundingBox())!;
+    expect(Math.min(box.width, box.height), 'area di almeno 24 px').toBeGreaterThanOrEqual(24);
   });
 
   test('con "riduci movimento" il carosello non scorre da solo', async ({ page, issues }) => {
@@ -664,8 +792,10 @@ test.describe('Accessibilità', () => {
     await openPage(page, '/');
     await page.clock.runFor(20_000);
     await expect(page.locator('#carouselExampleFade .carousel-item.active')).toHaveClass(/first/);
-    // i pulsanti funzionano lo stesso
-    await page.locator('.carousel-control-next').click();
+    // il pulsantino lo mostra fermo, e lo fa partire
+    const pausa = page.locator('.carosello-pausa');
+    await expect(pausa).toHaveAttribute('aria-pressed', 'true');
+    await pausa.click();
     await page.clock.runFor(1_000);
     await expect(page.locator('#carouselExampleFade .carousel-item.active')).toHaveClass(/second/);
   });
@@ -673,7 +803,7 @@ test.describe('Accessibilità', () => {
   test('senza "riduci movimento" il carosello scorre da solo', async ({ page, issues }) => {
     await page.clock.install();
     await openPage(page, '/');
-    await page.clock.runFor(5_000);
+    await page.clock.runFor(6_000);
     await expect(page.locator('#carouselExampleFade .carousel-item.active')).not.toHaveClass(/first/);
   });
 

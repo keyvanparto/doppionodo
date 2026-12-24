@@ -73,7 +73,8 @@ export async function openPage(page: Page, path: string) {
 /**
  * Come openPage, ma "congela" il tempo della pagina 2,5 secondi dopo l'evento load:
  * il testo della prima slide è comparso e il
- * carosello (che cambia slide dopo 3 s) resta fermo sulla prima. Serve agli screenshot.
+ * carosello resta fermo sulla prima. Le parti che compaiono scorrendo sono già visibili.
+ * Serve agli screenshot.
  */
 export async function openPageFrozen(page: Page, path: string) {
   await page.clock.install();
@@ -84,6 +85,9 @@ export async function openPageFrozen(page: Page, path: string) {
   await page.waitForLoadState('load');
   const loadAt = await page.evaluate(() => (window as any).__loadAt as number);
   await page.clock.pauseAt(loadAt + 2500);
+  // Il movimento leggero (.rivela) lascia trasparenti le parti non ancora raggiunte scorrendo:
+  // in uno screenshot della pagina intera devono vedersi tutte, ferme.
+  await page.addStyleTag({ content: '.rivela { opacity: 1 !important; transform: none !important; transition: none !important; }' });
 }
 
 export { expect };

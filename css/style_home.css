@@ -75,27 +75,6 @@ p {
     transition: 1.6s ;
   }
 
-  /* Frecce strette ai bordi, sotto la navbar, senza sfondo: non coprono il testo */
-  .carousel-control-next, .carousel-control-prev {
-    top: 80px;
-    width: 72px;
-    z-index: 4;
-    opacity: unset;
-    }
-
-    .carousel-control-next-icon, .carousel-control-prev-icon {
-      width: 3rem;
-      height: 3rem;
-    }
-
-    .carousel-control-next-icon, .carousel-control-prev-icon {
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .9));
-    }
-
-    .carousel-control-next:focus, .carousel-control-next:hover, .carousel-control-prev:focus, .carousel-control-prev:hover {
-      opacity: 1;
-    }
-
   .carousel-fade .active.carousel-item-start,
   .carousel-fade .active.carousel-item-end {
     transition: opacity 0s 1.6s;
@@ -276,13 +255,13 @@ hr { display: block; height: 30px;
     height: calc(100svh - 80px);
     min-height: 560px;
   }
+  /* Sul telefono le foto (interni, già scure) erano coperte per il 60% dalla sfumatura:
+     ora è più leggera e più bassa, e le foto sono un po' schiarite. */
   .carousel-inner::after {
-    background: linear-gradient(0deg, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, .3) 35%, rgba(0, 0, 0, 0) 60%);
+    background: linear-gradient(0deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, .2) 28%, rgba(0, 0, 0, 0) 48%);
   }
-  .carousel-control-next, .carousel-control-prev {
-    width: 48px;
-    align-items: flex-start;
-    padding-top: 30vh;
+  .sliding {
+    filter: brightness(1.15) saturate(1.05);
   }
   .hero-testo {
     left: 20px;
@@ -310,8 +289,9 @@ hr { display: block; height: 30px;
 /* Griglia a colonne di larghezza uguale, così la colonna centrale (Orari) cade esattamente
    al centro della pagina, sotto il titolo:
    - sotto i 600 px una colonna;
-   - da 600 px Indirizzo su tutta la riga, poi il riquadro "su appuntamento", poi Orari e Contatti affiancati;
-   - da 1200 px tre colonne e il riquadro sotto. */
+   - da 600 px Indirizzo a sinistra e Contatti a destra (stessa altezza), Orari col pulsante
+     Chiama centrati sotto; l'ordine di lettura e del tasto Tab resta quello dell'HTML;
+   - da 1200 px tre colonne. */
 .contatti-griglia {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -321,21 +301,21 @@ hr { display: block; height: 30px;
   padding: 0 24px;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 600px) and (max-width: 1199px) {
   .contatti-griglia {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "indirizzo contatti"
+      "orari     orari";
   }
-  .contatti-griglia .contatti-blocco:first-child {
-    grid-column: 1 / -1;
-  }
+  .contatti-griglia .contatti-blocco:first-child { grid-area: indirizzo; }
+  .contatti-griglia .orari-blocco { grid-area: orari; }
+  .contatti-griglia #contatti { grid-area: contatti; }
 }
 
 @media (min-width: 1200px) {
   .contatti-griglia {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .contatti-griglia .contatti-blocco:first-child {
-    grid-column: auto;
   }
 }
 
@@ -365,10 +345,20 @@ hr { display: block; height: 30px;
   margin: 0;
 }
 
+/* Link di indirizzo e contatti: un filo sottile color sabbia, lontano dalle lettere,
+   al posto della sottolineatura piena; al passaggio diventa scuro. */
 .contatti-blocco a {
   color: inherit;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: #c9b38c;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.contatti-blocco a:hover,
+.contatti-blocco a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 .orari dt {
@@ -387,18 +377,6 @@ hr { display: block; height: 30px;
   font-weight: bold;
 }
 
-/* Riquadro "su appuntamento" (aspetto in style_appuntamento.css): su schermi stretti
-   sta tra Indirizzo e Orari (ordine dell'HTML), da 1200 px in su sotto le tre colonne. */
-.contatti-griglia .appuntamento {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-
-@media (min-width: 1200px) {
-  .contatti-griglia .appuntamento {
-    order: 1;
-  }
-}
 
 /* Dissolvenza delle foto del carosello (la classe .js la mette lo script nell'head) */
 .js .sliding {
@@ -510,6 +488,16 @@ hr { display: block; height: 30px;
 .galleria-zoom::backdrop {
   background: rgba(0, 0, 0, .88);
 }
+/* Il dialog occupa tutto lo schermo (così un tocco fuori dalla foto lo chiude): la foto al centro */
+.galleria-zoom[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+}
 .galleria-zoom img {
   display: block;
   max-width: 92vw;
@@ -528,6 +516,78 @@ hr { display: block; height: 30px;
   color: white;
   font-size: 2.6rem;
   line-height: 1;
+}
+.galleria-freccia {
+  position: fixed;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(22, 20, 18, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .2s;
+}
+.galleria-freccia:hover {
+  background: rgba(22, 20, 18, .9);
+}
+.galleria-freccia:focus-visible,
+.galleria-chiudi:focus-visible {
+  outline: 3px solid #f2ece3;
+  outline-offset: 2px;
+}
+.galleria-freccia svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #f2ece3;
+  stroke-width: 2;
+}
+.galleria-prec {
+  left: 16px;
+}
+.galleria-succ {
+  right: 16px;
+}
+.galleria-conta {
+  position: fixed;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 !important;
+  text-align: center;
+  color: #f2ece3;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .galleria-freccia {
+    top: auto;
+    bottom: 12px;
+    margin-top: 0;
+    width: 52px;
+    height: 52px;
+  }
+  .galleria-prec {
+    left: calc(50% - 110px);
+  }
+  .galleria-succ {
+    right: calc(50% - 110px);
+  }
+  .galleria-conta {
+    bottom: 26px;
+  }
+  /* sul telefono le frecce stanno sotto la foto: la foto lascia loro spazio */
+  .galleria-zoom img {
+    max-height: calc(100vh - 170px);
+  }
 }
 @media (max-width: 1000px) {
   .galleria-tappeti a {
@@ -561,4 +621,326 @@ hr { display: block; height: 30px;
   max-width: 860px;
   height: auto;
   margin: 1.5rem auto 2.5rem;
+}
+
+/* Restauro: le due foto con l'etichetta "Prima" / "Dopo" nell'angolo */
+/* .row di Bootstrap ha margini negativi che, con width: 100%, spostavano le foto a sinistra */
+.prima-dopo-home {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 4%;
+  padding-right: 4%;
+}
+
+.prima-dopo-home figure {
+  position: relative;
+  margin: 0;
+}
+
+.prima-dopo-home img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.prima-dopo-home figcaption {
+  position: absolute;
+  top: calc(1em + 14px);
+  left: calc(1em + 14px);
+  padding: 6px 16px;
+  border-radius: 3px;
+  background: rgba(22, 20, 18, 0.82);
+  color: #f2ece3;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3em;
+  font-style: italic;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.prima-dopo-home figure:last-child figcaption {
+  background: #f2ece3;
+  color: #161412;
+}
+
+@media (max-width: 1000px) {
+  .prima-dopo-home {
+    flex-direction: column;
+  }
+}
+
+/* Pulsantino per fermare e riavviare il carosello, discreto, in alto a destra sotto la barra */
+.carosello-pausa {
+  position: absolute;
+  top: 96px;
+  right: 16px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(22, 20, 18, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: .85;
+  transition: opacity .2s, background .2s;
+}
+.carosello-pausa:hover,
+.carosello-pausa:focus-visible {
+  opacity: 1;
+  background: rgba(22, 20, 18, .8);
+}
+.carosello-pausa:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.carosello-pausa svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.carosello-pausa .icona-avvia {
+  fill: #fff;
+  stroke-width: 1;
+  display: none;
+}
+.carosello-pausa[aria-pressed="true"] .icona-pausa {
+  display: none;
+}
+.carosello-pausa[aria-pressed="true"] .icona-avvia {
+  display: block;
+}
+
+/* ==========================================================================
+   Stile unico sotto la prima schermata (approvato da Keyvan il 25/12/2026).
+   Due soli caratteri: Cormorant Garamond per titoli e testi, Philosopher per
+   etichette e pulsanti. Spazi regolari tra le sezioni al posto di a capo e
+   linee grigie, testo lungo in una colonna stretta allineata a sinistra.
+   Queste regole vengono dopo quelle sopra e le sovrascrivono.
+   ========================================================================== */
+
+:root {
+  --inchiostro: #1f1b18;
+  --testo: #3a332d;
+  --sabbia: #f4efe7;
+  --filo: #c9b38c;
+  --etichetta: #7a6a55;
+}
+
+/* --- Ritmo: niente a capo e linee grigie usati come spazi --- */
+.main > br,
+.main > hr,
+.paragraph > br,
+.paragraph > hr,
+.galleria > hr,
+.dove-siamo + br {
+  display: none;
+}
+
+.main {
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+/* --- Titoli --- */
+h2.titolo-principale-sezione,
+.titolo-sezione,
+.galleria > h2,
+.main h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  color: var(--inchiostro);
+  text-shadow: none;
+  letter-spacing: 0.2px;
+}
+
+/* titoli delle grandi sezioni: grandi, con un filo sabbia sotto, e tanto spazio prima */
+h2.titolo-principale-sezione,
+.titolo-sezione,
+.galleria > h2 {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  margin: 120px auto 48px;
+  padding-top: 0;
+}
+
+h2.titolo-principale-sezione::after,
+.titolo-sezione::after,
+.galleria > h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin: 22px auto 0;
+  background: var(--filo);
+}
+
+/* titoli interni (Articoli e tappeti pregiati, Restauro, Lavaggio) */
+.main h2:not(.titolo-principale-sezione):not(.titolo-sezione):not(#titolo-galleria) {
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  margin: 72px auto 18px;
+}
+
+.main h3,
+.galleria h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  color: var(--etichetta);
+  text-shadow: none;
+  margin-top: 0;
+  text-align: center;
+}
+
+.galleria h3 {
+  margin: 56px 0 24px;
+}
+
+/* Il menu porta all'inizio della sezione Tappeti: lo spazio prima del titolo deve stare fuori
+   dalla sezione, altrimenti il titolo finisce 120 px più in basso del dovuto. */
+.galleria {
+  padding-top: 0;
+  margin-top: 120px;
+}
+
+.galleria > h2 {
+  margin-top: 0;
+}
+
+/* --- Testo lungo: colonna stretta, allineato a sinistra --- */
+.paragraph {
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-bottom: 0;
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.paragraph p {
+  font-size: 1.32em !important;
+  line-height: 1.75;
+  color: var(--testo);
+  text-shadow: none;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* il primo a capo del racconto era solo spazio, come quello dopo la frase di apertura */
+#chi-siamo + .paragraph .apertura + br,
+#chi-siamo + .paragraph p > br:first-child {
+  display: none;
+}
+
+/* la prima frase del racconto ("Doppio Nodo nasce dal sogno di un bambino.") come apertura */
+#chi-siamo + .paragraph .apertura {
+  display: block;
+  margin-bottom: 0.6em;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  line-height: 1.4;
+  font-size: 1.3em;
+  font-style: italic;
+  color: var(--inchiostro);
+}
+
+.galleria-intro,
+.galleria-nota {
+  max-width: 640px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center;
+  color: var(--testo);
+  text-shadow: none;
+}
+
+.prima-dopo-home {
+  max-width: 1200px;
+  margin: 40px auto 0 !important;
+}
+
+/* --- Dove siamo: sfondo bianco come il resto della pagina --- */
+.dove-siamo {
+  margin-top: 0;
+  padding-bottom: 110px;
+}
+
+/* etichette piccole in maiuscolo al posto dei titoletti in grassetto */
+.contatti-blocco h3 {
+  font-family: 'Philosopher', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--etichetta);
+  margin-bottom: 14px;
+}
+
+.contatti-blocco address,
+.contatti-blocco dl {
+  color: var(--inchiostro);
+}
+
+.orari dd {
+  font-weight: 600;
+}
+
+/* "su appuntamento" dentro gli orari, come una riga in più, e il pulsante sotto */
+.orari dd.su-appuntamento {
+  font-style: italic;
+}
+
+.contatti-blocco .appuntamento-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: 14px;
+  padding: 10px 26px;
+  border-radius: 4px;
+  background: var(--inchiostro);
+  color: #fff;
+  font-family: 'Philosopher', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+}
+
+.contatti-blocco .appuntamento-btn:hover {
+  background: #3a342e;
+}
+
+/* --- Movimento leggero: le parti compaiono salendo appena quando ci si arriva
+   (la classe .rivela la mette script_home.js; con "riduci animazioni" non c'è) --- */
+.rivela {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.rivela.visibile {
+  opacity: 1;
+  transform: none;
+}
+
+/* I titoli a cui portano i link del menu (#chi-siamo, #restauro, #lavaggio...) compaiono solo
+   in dissolvenza, senza salire: il browser calcola lo scorrimento sulla posizione di partenza,
+   e con lo spostamento il titolo finirebbe sotto la barra in alto. */
+.rivela[id] {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rivela {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

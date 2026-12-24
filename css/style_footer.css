@@ -1,69 +1,13 @@
-.footer {
-  position: static;
-  background: linear-gradient(1deg, #000000,#262626);
-  color: #fff;
-  clear: both;
-}
-
-.footer-left {
-  float: left;
-  width: 33%;
-  text-align: left;
-  padding: 4%;
-  padding-bottom: 1%;
-}
-i{
+/* Regole generali usate da tutte le pagine (nate insieme al vecchio footer, restano qui
+   perché i testi e l'icona del menu ne dipendono). */
+i {
   margin: 0 5px;
   margin-top: 10px;
   margin-left: 0px;
 }
 
-i a{
-  
-  color: #ffffff;
-  text-decoration: none;
-  padding: 8px 15px;
-  border-radius: 5px;
-}
-
-i a:hover{
-  color: #111;
-  background: rgb(255, 255, 255);
-  text-decoration: none;
-  transition: all 0.3s ease;
-}
-
-#confirm_message {
-  font-family: 'Cormorant Garamond';
-  font-size: 25px;
-  font-weight: 400;
-}
-
-.footer-center {
-  float: left;
-  width: 33%;
-  text-align: center;
-  padding: 4%;
-}
-
-.footer-right {
-  float: right;
-  width: 33%;
-  padding: 4%;
-  text-align: center;
-}
-.copyright {
-
-
-    font-style: normal;
-    text-align: center;
-}
-.copyright p {
-  padding-bottom: 0 !important;
-  font-family: 'Nunito Sans', sans-serif !important;
-  letter-spacing: 1px;
-  font-size: 13px !important;
-  text-align: center;
+label {
+  display: inline;
 }
 
 p,li {
@@ -71,7 +15,6 @@ p,li {
   padding-bottom: 40px;
   font-size: 1.2em !important;
   font-family: 'Cormorant Garamond', serif;
-
 }
 
 p a {
@@ -88,232 +31,142 @@ p a:hover{
   transition: all 0.3s ease;
 }
 
-.footer-left p, .footer-right p, .footer-center p {
-      font-size: 1.5em !important;
-      padding-bottom: 12%;
-      padding-left: 0 !important;
-  }
+/* --- Footer: fondo scuro come la barra in alto ---
+   Logo con una riga di presentazione, poi Negozio, Contatti e Pagine (le voci del menu
+   senza Contatti). In fondo copyright e note legali. Sul telefono una sola colonna centrata. */
+.footer-nuovo {
+  background: #161412;
+  color: #e9e1d4;
+  padding: 72px 24px 28px;
+}
 
-  .footer-center i {
-  display: block;
-  margin-bottom: 10px;
-  padding-bottom: 8%;
-  font-size: 1.5em;
+.footer-nuovo * {
   font-family: 'Cormorant Garamond', serif;
-
 }
 
-.footer-bottom {
-  clear: both;
-  text-align: center;
+.fn-alto {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.3fr 0.8fr;
+  gap: 48px;
+  max-width: 1180px;
+  margin: 0 auto;
 }
 
-.footer-bottom p{
-  display: inline;
-  padding: 2%;
-  font-size: inherit;
-}
-.footer h3 {
-  font-size: 2em;
-  font-family: 'Nunito Sans', sans-serif !important;
-  color: rgb(255, 255, 255) !important;
-  font-weight: 100 !important;
-  padding-bottom: 3%;
+.fn-marchio img {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
 }
 
-.footer-right h3 {
-  font-family: 'Cormorant Garamond', serif !important;
-
-}
-
-/* Voci del footer: le stesse del menu in alto (senza Contatti, che sono la colonna a sinistra).
-   Vicine tra loro ma facili da toccare (circa 48 px ciascuna). */
-.footer-right i {
-  display: block;
-  font-size: 1.4em;
-  font-family: 'Nunito Sans', sans-serif !important;
-  padding-bottom: 0;
-  margin-top: 0;
-}
-
-.footer-right i a {
-  display: inline-block;
-  padding: 6px 15px;
-}
-
-h4{
-  font-size: 1em;
-  font-family: 'Nunito Sans', sans-serif;
-  text-align: left;
-  margin-bottom: 0;
-}
-
-
-
-.footer form input[type="email"] {
-  width: 100%;
-  padding: 0.5em;
-  margin-bottom: 0.5em;
-  font-size: 1em;
-}
-
-.footer form input[type="checkbox"] {
-  margin-right: 0.5em;
-}
-
-.footer form input[type="submit"] {
-
-  padding: 0.5em 1em;
-
-  cursor: pointer;
-  margin-bottom: 70px;
-}
-.footer-right input[type="checkbox"] {
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.footer-right label {
-  vertical-align: middle;
-  font-size: 16px;
-}
-label {
-  display: inline;
-}
-.checkbox-container {
-  margin-top:20px;
-}
-.footer-right input[type="submit"] {
-  display: inline;  
-  margin-left: 0;
-  float: right;
-  background: transparent;
-  border: 1px solid transparent;
-  color: inherit;
-  transition: border-color 0.25s ease-in-out;
-}
-
-
-.invisible-checkbox-container {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 1px solid white;
-  position: relative;
-  margin-right: 5px;
-}
-
-.invisible-checkbox {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  visibility: hidden;
-  position: absolute;
-}
-
-.checkmark {
-  position: absolute;
-  display: none;
-  top: 5px;
-  left: 5px;
-  width: 10px;
-  height: 10px;
-  border: 1px solid rgb(0, 0, 0);
-}
-
-.invisible-checkbox:checked + .checkmark {
-  display: block;
-}
-.checkmark:after {
-  content: "";
-  position: absolute;
-  display: none;
-}
-
-.invisible-checkbox:checked + .checkmark:after {
-  display: block;
-  top: -12px;
-  left: 5px;
-  width: 4px;
-  height: 20px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-
-input[type="submit"]:hover {
-  border-color: white;
-}
-
-.submit_button {
-  font-family: 'Nunito Sans', sans-serif !important;
-  letter-spacing: 2px;
-
-}
-
-.footer-bottom p {
-  font-family: 'Nunito Sans', sans-serif !important;
-  letter-spacing: 2px;
-  font-size: 13px !important;
+.fn-marchio p,
+.fn-col address,
+.fn-col li {
+  font-size: 1.2rem !important;
+  line-height: 1.7;
+  padding: 0 !important;
+  margin: 0 !important;
   font-style: normal;
+  text-shadow: none;
+  color: #e9e1d4;
 }
 
-@media only screen and (max-width: 1080px) {
-  .footer-left, .footer-center {
-    width: 100%;
-    float: none;
+.fn-marchio p {
+  margin-top: 18px !important;
+  font-style: italic;
+  color: #cbbfae;
+}
+
+.fn-col h2 {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--filo);
+  text-shadow: none;
+  margin: 6px 0 16px;
+}
+
+.fn-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-nuovo a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  padding: 0;
+  background: none;
+}
+
+.footer-nuovo a:hover {
+  text-decoration-color: #fff;
+  background: none;
+  color: #fff;
+}
+
+.fn-col li a {
+  display: inline-block;
+  padding: 6px 0;
+  text-decoration: none;
+}
+
+.fn-col li a:hover {
+  text-decoration: underline;
+}
+
+.fn-basso {
+  max-width: 1180px;
+  margin: 56px auto 0;
+  padding-top: 22px;
+  border-top: 1px solid rgba(201, 179, 140, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 28px;
+  font-size: 1rem;
+  color: #a99d8c;
+}
+
+.fn-basso span,
+.fn-basso a {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.fn-basso nav {
+  all: unset;
+  display: flex;
+  gap: 24px;
+}
+
+@media (max-width: 1000px) {
+  .fn-alto {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fn-marchio {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .fn-alto {
+    grid-template-columns: 1fr;
+    gap: 36px;
     text-align: center;
   }
-
-  .footer-right {
-    width: 100%;
-    float: none;
-    margin-top: -30px;
+  .fn-col h2 {
+    text-align: center;
   }
-
-  .footer-left p, .footer-right p, .footer-center p {
-    margin-top: 0%;
-}
-
-.p {
-  padding-bottom: 0 !important;
-
-}
-
-.footer-center i {
-
-  padding-bottom: 0;
-
-}
-
-}
-
-/* Telefoni ed email cliccabili: stesso aspetto del testo intorno, sottolineati */
-.footer-left p a {
-  font-family: inherit;
-  color: inherit;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footer-left p a:hover {
-  color: #cfcfcf;
-  background: none;
-  text-decoration: underline;
-}
-
-/* Footer impilato (sotto i 1080 px): le voci Home / Chi siamo / Servizi non hanno più bisogno
-   di distribuirsi accanto ai contatti. Restano facili da toccare (circa 48 px ciascuna). */
-@media only screen and (max-width: 1080px) {
-  .footer-right i {
-    margin-top: 0;
-    padding-bottom: 0;
-  }
-
-  .footer-right i a {
-    display: inline-block;
-    padding: 6px 15px;
+  .fn-basso {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 }

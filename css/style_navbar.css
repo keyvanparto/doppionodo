@@ -164,48 +164,77 @@ input[type="checkbox"] {
     margin-left: 50%;
   }
 
+  /* Menu aperto: pannello scuro a tutto schermo sotto la barra, che compare in dissolvenza.
+     Prima era alto "100%" a partire da 80 px: sul telefono, quando la barra degli indirizzi
+     del browser si nasconde o ricompare, in fondo si intravedeva la pagina; e le voci
+     arrivavano con un rimbalzo laterale. Ora il pannello va da sotto la barra al fondo
+     dello schermo (top + bottom), la pagina dietro non scorre, e le voci salgono appena.
+     Chiuso, non è visibile né raggiungibile con il tasto Tab (visibility, a fine dissolvenza). */
   nav ul{
     position: fixed;
     top: 80px;
-    left: -100%;
-    background: linear-gradient(190deg, #000000,#808080);
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 0px;
-    width: 100%;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 4vh 0 24px;
+    background: #161412;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     text-align: center;
-    display: block;
-    /* Chiuso, il menu è fuori schermo ma le voci (width 100% + margin) sporgevano di 40 px
-       sul bordo sinistro, invisibili, e rubavano i tocchi: da chiuso non è visibile né
-       raggiungibile con il tasto Tab. visibility cambia solo a fine animazione. */
+    opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease, visibility 0s linear 0.3s;
-
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
   }
 
   #click:checked ~ ul{
-    left: 0;
-    height:100%;
+    opacity: 1;
     visibility: visible;
-    transition: all 0.3s ease, visibility 0s;
-
+    transition: opacity 0.25s ease, visibility 0s;
   }
+
+  body:has(#click:checked) {
+    overflow: hidden;
+  }
+
   nav ul li{
     width: 100%;
-    margin: 40px;
+    margin: 0;
+    padding: 0 !important;
     text-align: center;
+    transform: translateY(8px);
+    transition: transform 0.3s ease;
   }
-  nav ul li a{
-    width: auto; /* Cambia da 100% a auto */
-    margin-left: 0; /* Rimuovi il margine */
-    display: inline-block; /* Cambia da block a inline-block */
-    text-align: center;
-    font-size: 20px;
-    transition: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
+  #click:checked ~ ul li{
+    transform: none;
   }
-  #click:checked ~ ul li a{
-    margin-left: 47px;
+
+  nav ul li a{
+    left: 0;
+    display: inline-block;
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 4.2vh, 34px);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-align: center;
+    color: #f2ece3;
+  }
+
+  /* Voce attiva e passaggio: niente riquadro bianco, un filo color sabbia sotto la parola */
+  nav ul li a.active, nav ul li a:hover{
+    color: #fff;
+    background: none;
+    text-decoration: underline;
+    text-decoration-color: #c9b38c;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 8px;
   }
   
 }
