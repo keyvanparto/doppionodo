@@ -618,7 +618,8 @@ hr { display: block; height: 30px;
 .foto-negozio {
   display: block;
   width: 100%;
-  max-width: 860px;
+  width: calc(100% - 48px); /* sul telefono un margine ai lati, come il testo */
+  max-width: 520px; /* la foto è larga 1014 px: più grande si vedrebbe sgranata */
   height: auto;
   margin: 1.5rem auto 2.5rem;
 }
