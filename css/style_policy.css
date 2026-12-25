@@ -20,7 +20,7 @@ html,body {
 
 .article-box h1 {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 600;
+  font-weight: 700;
   font-size: clamp(2.4rem, 4vw, 3.4rem);
   color: #1f1b18;
   text-align: center;
@@ -43,7 +43,7 @@ html,body {
 
 .article-box h2 {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 600;
+  font-weight: 700;
   font-size: clamp(1.6rem, 2.6vw, 2rem);
   color: #1f1b18;
   margin: 48px 0 12px;

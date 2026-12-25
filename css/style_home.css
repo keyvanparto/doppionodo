@@ -179,7 +179,7 @@ hr { display: block; height: 30px;
 
 .hero-testo h1 {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 600;
+  font-weight: 700;
   font-size: clamp(2.5rem, 5.2vw, 4.8rem);
   line-height: 1.05;
   margin: 0 0 14px;
@@ -192,7 +192,7 @@ hr { display: block; height: 30px;
 .hero-sotto,
 .hero-orari {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 600;
+  font-weight: 700;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .8);
 }
 
@@ -754,7 +754,7 @@ h2.titolo-principale-sezione,
 .galleria > h2,
 .main h2 {
   font-family: 'Cormorant Garamond', serif;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--inchiostro);
   text-shadow: none;
   letter-spacing: 0.2px;
@@ -890,7 +890,7 @@ h2.titolo-principale-sezione::after,
 }
 
 .orari dd {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* "su appuntamento" dentro gli orari, come una riga in più, e il pulsante sotto */

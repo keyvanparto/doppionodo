@@ -849,3 +849,31 @@ test.describe('Un solo indirizzo per la home', () => {
     }
   });
 });
+
+// Senza il file del peso o del corsivo giusto il browser li finge, deformando le lettere.
+test.describe('Caratteri', () => {
+  for (const path of ['/', '/policy.html', '/pagina-che-non-esiste']) {
+    test(`nessun grassetto o corsivo finto in ${path}`, async ({ page, issues }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const finti = await page.evaluate(() => {
+        const facce = [...document.fonts].map(f => ({ fam: f.family.replace(/["']/g, ''), w: parseInt(f.weight), st: f.style }));
+        const usate = new Set<string>();
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+          const n = w.currentNode;
+          if (!n.textContent!.trim()) continue;
+          const cs = getComputedStyle(n.parentElement!);
+          usate.add([cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), cs.fontWeight, cs.fontStyle].join('|'));
+        }
+        return [...usate].filter(k => {
+          const [fam, peso, stile] = k.split('|');
+          const dellaFamiglia = facce.filter(f => f.fam === fam);
+          if (!dellaFamiglia.length) return false; // carattere di sistema
+          return !dellaFamiglia.some(f => f.st === stile && (parseInt(peso) >= 600) === (f.w >= 600));
+        });
+      });
+      expect(finti).toEqual([]);
+    });
+  }
+});
