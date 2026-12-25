@@ -83,7 +83,7 @@
   (function() {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var parti = document.querySelectorAll(".main h2, .main h3, .paragraph, .galleria-intro, .galleria-nota, .galleria-tappeti, .prima-dopo-home figure, .contatti-blocco, .foto-negozio, .fn-alto > div");
+    var parti = document.querySelectorAll(".main h2, .main h3, .paragraph, .riquadro, .chi-siamo-corpo, .galleria-intro, .galleria-nota, .galleria-tappeti, .prima-dopo-home figure, .contatti-blocco, .foto-negozio, .fn-alto > div");
     var osservatore = new IntersectionObserver(function(voci) {
       voci.forEach(function(v) {
         if (v.isIntersecting) {
@@ -93,8 +93,8 @@
       });
     }, { rootMargin: "0px 0px -8% 0px" });
     parti.forEach(function(p) {
-      // le colonne affiancate (prima/dopo, Dove siamo, footer) arrivano a pochi istanti l'una dall'altra
-      if (p.matches(".prima-dopo-home figure, .contatti-blocco, .fn-alto > div")) {
+      // le colonne affiancate (riquadri, prima/dopo, Dove siamo, footer) arrivano a pochi istanti l'una dall'altra
+      if (p.matches(".riquadro, .prima-dopo-home figure, .contatti-blocco, .fn-alto > div")) {
         var posizione = Array.prototype.indexOf.call(p.parentElement.children, p);
         p.style.transitionDelay = (posizione % 5) * 90 + "ms";
       }

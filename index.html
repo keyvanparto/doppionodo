@@ -113,13 +113,12 @@
       </div>
     
       <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/#chi-siamo" id="link-chi-siamo">Chi siamo</a></li>
         <li><a href="/#galleria" id="link-tappeti">Tappeti</a></li>
         <li><a href="/#restauro" id="link-restauro">Restauro</a></li>
         <li><a href="/#lavaggio" id="link-lavaggio">Lavaggio</a></li>
-        <li><a href="#dove_siamo" id="link-dove-siamo">Dove siamo</a></li>
-        <li><a href="#contatti" id="link-contatti">Contatti</a></li>
+        <li><a href="/chi-siamo.html" id="link-chi-siamo">Chi siamo</a></li>
+        <li><a href="/#dove_siamo" id="link-dove-siamo">Dove siamo</a></li>
+        <li><a href="/#contatti" id="link-contatti">Contatti</a></li>
       </ul>
     
       <script>
@@ -189,30 +188,30 @@
 
 
     <div class="main-content">
-      <div class="main"> 
-        <hr>
-        <h2 class="h1 titolo-principale-sezione" id="chi-siamo"> Chi siamo </h2>
+      <div class="main">
 
+        <!-- Tre riquadri subito sotto la prima schermata: per ora portano alle sezioni qui sotto -->
+        <section class="servizi-riquadri" id="servizi" aria-labelledby="titolo-servizi">
+          <h2 id="titolo-servizi" class="visually-hidden">I nostri servizi</h2>
+          <a class="riquadro" href="#galleria">
+            <span class="riquadro-titolo">Tappeti</span>
+            <span class="riquadro-riga">Persiani e caucasici, antichi e da collezione. Ogni pezzo è unico.</span>
+            <span class="riquadro-vai" aria-hidden="true">›</span>
+          </a>
+          <a class="riquadro" href="#restauro">
+            <span class="riquadro-titolo">Restauro</span>
+            <span class="riquadro-riga">Frange, bordi, strappi e tarme, con stima gratuita.</span>
+            <span class="riquadro-vai" aria-hidden="true">›</span>
+          </a>
+          <a class="riquadro" href="#lavaggio">
+            <span class="riquadro-titolo">Lavaggio</span>
+            <span class="riquadro-riga">Ad acqua, ogni tappeto da solo, senza mai mischiarlo con altri.</span>
+            <span class="riquadro-vai" aria-hidden="true">›</span>
+          </a>
+        </section>
 
         <div class = "paragraph">
-        <p> 
-          <br><span class="apertura">Doppio Nodo nasce dal sogno di un bambino.</span><br><br>
-          Ali ha solo sei anni quando, guidato dallo zio, esplora le vie affollate dei bazar,
-          stringe amicizia con i mercanti e gli artigiani del posto e da loro impara tutti i segreti sull'arte
-          del tappeto e del restauro, un mestiere antichissimo e affascinante.<br><br>
-          Crescendo, il suo amore per questi preziosi tessuti diventa sempre più forte e dopo anni
-          di duro lavoro e ricerca di tappeti unici e di alta qualità, Ali apre il suo negozio per
-          condividere la sua passione con il mondo e per diffondere la bellezza e l'arte del tappeto orientale
-          alle generazioni future.<br><br>
-          Ed è grazie a questo amore che oggi Doppio Nodo è da più di trent'anni un punto di riferimento a Genova.
-          I nostri tappeti sono simboli di legami forti e indissolubili. Raccontano una storia.<br><br>
-          Siamo onorati di bussare con questa storia alla vostra porta e di essere una piccola, ma importante parte dei vostri ricordi. </p>
-        </div>
-        
-        <br><br>
-
-        <div class = "paragraph">
-          <h2>Articoli e tappeti pregiati </h2>
+          <h2 class="titolo-principale-sezione" id="tappeti">Articoli e tappeti pregiati</h2>
           <h3>Tappeti particolari sì, ma rigorosamente tradizionali</h3>
           <br>
           <p>
@@ -266,12 +265,8 @@
           <hr>
         </section>
 
-        <h2 class="h1 titolo-principale-sezione" id="servizi"> I nostri servizi </h2>
-        <br><br>
-        <h2 id="restauro"> Restauro </h2>
-        <br>
-      
-
+        <section class="sezione-servizio" aria-labelledby="restauro">
+        <h2 class="titolo-principale-sezione" id="restauro">Restauro</h2>
         <div class = "paragraph">
           <p> 
             Doppio Nodo ripara e restaura qualsiasi tipo di tappeto.<br><br>
@@ -294,14 +289,10 @@
             <figcaption>Dopo</figcaption>
           </figure>
         </div>
-        
-        <br><br>
-        <hr>
-        <br><br>
-        <h2 id="lavaggio"> Lavaggio </h2>
-        <br>
-      
+        </section>
 
+        <section class="sezione-servizio" aria-labelledby="lavaggio">
+        <h2 class="titolo-principale-sezione" id="lavaggio">Lavaggio</h2>
         <div class = "paragraph">
           <p>
             Il vostro tappeto viene lavato da solo, senza essere mai mischiato con altri tappeti. <br><br>
@@ -316,11 +307,21 @@
             Infine viene asciugato tramite aria calda e ventilata, senza calore eccessivo e senza essere centrifugato, con un controllo a vista per tutta la durata dell'operazione. 
           </p>
         </div>
+        </section>
 
-        <br>
-        <br>
+        <!-- Chi siamo in breve: la storia intera è in chi-siamo.html. L'id resta qui per i vecchi link. -->
+        <section class="chi-siamo-breve" id="chi-siamo" aria-labelledby="titolo-chi-siamo">
+          <h2 class="titolo-principale-sezione" id="titolo-chi-siamo">Chi siamo</h2>
+          <div class="chi-siamo-corpo">
+            <img class="illustrazione" src="images/chi-siamo/sogno-480.webp" srcset="images/chi-siamo/sogno-480.webp 480w, images/chi-siamo/sogno-640.webp 640w, images/chi-siamo/sogno-960.webp 960w" sizes="(min-width: 800px) 420px, calc(100vw - 48px)" width="480" height="320" loading="lazy" alt="Illustrazione: un bambino gioca su un tappeto blu con animali, e alcuni animali prendono vita intorno a lui">
+            <div class="chi-siamo-testo">
+              <p><span class="apertura">Doppio Nodo nasce dal sogno di un bambino.</span>
+                Ali ha solo sei anni quando, nei bazar, impara dallo zio i segreti del tappeto.</p>
+              <a class="leggi-storia" href="/chi-siamo.html">Leggi la storia ›</a>
+            </div>
+          </div>
+        </section>
 
-        <hr>
         <section id="dove_siamo" class="dove-siamo" aria-labelledby="titolo-dove-siamo">
           <h2 id="titolo-dove-siamo" class="titolo-sezione">Dove siamo</h2>
           <picture>
@@ -377,10 +378,10 @@
           <h2>Pagine</h2>
           <ul>
             <li><a href="/">Home</a></li>
-            <li><a href="/#chi-siamo">Chi siamo</a></li>
             <li><a href="/#galleria">Tappeti</a></li>
             <li><a href="/#restauro">Restauro</a></li>
             <li><a href="/#lavaggio">Lavaggio</a></li>
+            <li><a href="/chi-siamo.html">Chi siamo</a></li>
             <li><a href="/#dove_siamo">Dove siamo</a></li>
           </ul>
         </div>

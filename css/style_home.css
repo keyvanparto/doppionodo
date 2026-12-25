@@ -377,6 +377,135 @@ hr { display: block; height: 30px;
   font-weight: bold;
 }
 
+/* Link dalla sezione della home alla pagina del servizio */
+/* --- Tre riquadri sotto la prima schermata: Tappeti, Restauro, Lavaggio --- */
+.servizi-riquadri {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 88px 24px 8px;
+}
+
+.riquadro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 20px 24px;
+  border-top: 1px solid var(--filo);
+  color: var(--inchiostro);
+  text-decoration: none;
+  transition: background 0.25s ease;
+}
+
+.riquadro:hover,
+.riquadro:focus-visible {
+  background: var(--sabbia);
+  color: var(--inchiostro);
+}
+
+.riquadro:focus-visible {
+  outline: 2px solid var(--inchiostro);
+  outline-offset: 2px;
+}
+
+.riquadro-titolo {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+
+.riquadro-riga {
+  margin-top: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: var(--testo);
+}
+
+.riquadro-vai {
+  margin-top: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--etichetta);
+  transition: transform 0.25s ease;
+}
+
+.riquadro:hover .riquadro-vai {
+  transform: translateX(4px);
+}
+
+@media (max-width: 767px) {
+  .servizi-riquadri {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-top: 56px;
+  }
+
+  .riquadro {
+    padding: 22px 12px 20px;
+  }
+}
+
+/* --- Chi siamo in breve: illustrazione piccola, due frasi e il link alla storia --- */
+.chi-siamo-corpo {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* La carta dell'illustrazione è stata portata al bianco: sul fondo bianco non si vede alcun riquadro */
+.chi-siamo-breve .illustrazione {
+  flex: 0 0 420px;
+  width: 420px;
+  height: auto;
+}
+
+.chi-siamo-testo p {
+  font-size: 1.32em !important;
+  line-height: 1.75;
+  color: var(--testo);
+  text-shadow: none;
+  padding-bottom: 0 !important;
+}
+
+.leggi-storia {
+  display: inline-block;
+  margin-top: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.32rem;
+  color: var(--inchiostro);
+  text-decoration: underline;
+  text-decoration-color: var(--filo);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+
+.leggi-storia:hover {
+  color: var(--inchiostro);
+  text-decoration-color: var(--inchiostro);
+}
+
+@media (max-width: 799px) {
+  .chi-siamo-corpo {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .chi-siamo-breve .illustrazione {
+    flex: none;
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
 
 /* Dissolvenza delle foto del carosello (la classe .js la mette lo script nell'head) */
 .js .sliding {
@@ -762,16 +891,14 @@ h2.titolo-principale-sezione,
 
 /* titoli delle grandi sezioni: grandi, con un filo sabbia sotto, e tanto spazio prima */
 h2.titolo-principale-sezione,
-.titolo-sezione,
-.galleria > h2 {
+.titolo-sezione {
   font-size: clamp(2.4rem, 4vw, 3.4rem);
   margin: 120px auto 48px;
   padding-top: 0;
 }
 
 h2.titolo-principale-sezione::after,
-.titolo-sezione::after,
-.galleria > h2::after {
+.titolo-sezione::after {
   content: "";
   display: block;
   width: 56px;
@@ -781,7 +908,7 @@ h2.titolo-principale-sezione::after,
 }
 
 /* titoli interni (Articoli e tappeti pregiati, Restauro, Lavaggio) */
-.main h2:not(.titolo-principale-sezione):not(.titolo-sezione):not(#titolo-galleria) {
+.main h2:not(.titolo-principale-sezione):not(.titolo-sezione) {
   font-size: clamp(1.9rem, 3vw, 2.4rem);
   margin: 72px auto 18px;
 }
@@ -807,7 +934,7 @@ h2.titolo-principale-sezione::after,
    dalla sezione, altrimenti il titolo finisce 120 px più in basso del dovuto. */
 .galleria {
   padding-top: 0;
-  margin-top: 120px;
+  margin-top: 72px;
 }
 
 .galleria > h2 {
@@ -833,14 +960,8 @@ h2.titolo-principale-sezione::after,
   margin-bottom: 0 !important;
 }
 
-/* il primo a capo del racconto era solo spazio, come quello dopo la frase di apertura */
-#chi-siamo + .paragraph .apertura + br,
-#chi-siamo + .paragraph p > br:first-child {
-  display: none;
-}
-
 /* la prima frase del racconto ("Doppio Nodo nasce dal sogno di un bambino.") come apertura */
-#chi-siamo + .paragraph .apertura {
+.chi-siamo-breve .apertura {
   display: block;
   margin-bottom: 0.6em;
   font-family: 'Cormorant Garamond', serif;

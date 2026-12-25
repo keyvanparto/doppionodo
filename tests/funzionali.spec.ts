@@ -2,7 +2,7 @@
 // Devono passare sempre: se uno diventa rosso dopo una modifica, qualcosa si è rotto.
 import { test, expect, openPage } from './fixtures';
 
-const PAGES = ['/', '/index.html', '/policy.html'];
+const PAGES = ['/', '/index.html', '/policy.html', '/chi-siamo.html'];
 
 // Link interni rotti noti: se ne trovi uno che non puoi correggere subito, aggiungilo qui.
 const KNOWN_BROKEN_LINKS: string[] = [];
@@ -49,7 +49,7 @@ test.describe('Contenuti essenziali', () => {
 });
 
 test.describe('Link', () => {
-  for (const path of ['/', '/policy.html']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html']) {
     test(`${path}: tutti i link interni portano a una pagina e a una sezione esistenti`, async ({ page, issues, request }) => {
       await openPage(page, path);
       const hrefs = await page.locator('a[href]').evaluateAll(as => as.map(a => a.getAttribute('href')!));
@@ -79,9 +79,9 @@ test.describe('Navigazione', () => {
     if (isMobile || (page.viewportSize()?.width ?? 0) < 1440) {
       await page.locator('label.menu-btn i').click();
     }
-    for (const name of ['Home', 'Chi siamo', 'Tappeti', 'Restauro', 'Lavaggio', 'Dove siamo', 'Contatti']) {
-      await expect(page.locator('nav ul').getByRole('link', { name, exact: true })).toBeVisible();
-    }
+    // niente "Home": c'è già il logo
+    await expect(page.locator('nav ul a')).toHaveText(['Tappeti', 'Restauro', 'Lavaggio', 'Chi siamo', 'Dove siamo', 'Contatti']);
+    for (const a of await page.locator('nav ul a').all()) await expect(a).toBeVisible();
   });
 
   test('su mobile il menu si apre e si richiude dopo il click su una voce', async ({ page, issues, isMobile }) => {
@@ -103,15 +103,23 @@ test.describe('Navigazione', () => {
     await expect(page.locator('#restauro')).toBeInViewport();
   });
 
-  test('il click su "Chi siamo" porta al titolo senza coprirlo con la navbar', async ({ page, issues, isMobile }) => {
-    await openPage(page, '/index.html');
+  test('"Chi siamo" nel menu apre la pagina della storia', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/');
     if (isMobile) await page.locator('label.menu-btn i').click();
     await page.locator('nav ul').getByRole('link', { name: 'Chi siamo', exact: true }).click();
-    await page.waitForTimeout(1000); // scorrimento animato
-    const navBottom = await page.locator('body > nav').evaluate(n => n.getBoundingClientRect().bottom);
-    const titleTop = await page.locator('#chi-siamo').evaluate(h => h.getBoundingClientRect().top);
-    expect(titleTop).toBeGreaterThanOrEqual(navBottom);
-    await expect(page.locator('#chi-siamo')).toBeInViewport();
+    await expect(page).toHaveURL(/:\d+\/chi-siamo\.html$/);
+    await expect(page.locator('h1')).toHaveText('Chi siamo');
+  });
+
+  test('dalla pagina Chi siamo il logo e le voci del menu tornano alla home', async ({ page, issues, isMobile }) => {
+    await openPage(page, '/chi-siamo.html');
+    if (isMobile) await page.locator('label.menu-btn i').click();
+    await page.locator('nav ul').getByRole('link', { name: 'Restauro' }).click();
+    await expect(page).toHaveURL(/:\d+\/#restauro$/);
+    await expect(page.locator('#restauro')).toBeInViewport();
+    await openPage(page, '/chi-siamo.html');
+    await page.locator('nav .logo a').click();
+    await expect(page).toHaveURL(/:\d+\/$/);
   });
 
   test('dalla policy si torna alle sezioni della home', async ({ page, issues, isMobile }) => {
@@ -421,6 +429,7 @@ test.describe('Indicizzazione', () => {
     '/': 'https://doppionodotappeti.it/',
     '/index.html': 'https://doppionodotappeti.it/',
     '/policy.html': 'https://doppionodotappeti.it/policy.html',
+    '/chi-siamo.html': 'https://doppionodotappeti.it/chi-siamo.html',
   };
   for (const [path, url] of Object.entries(CANONICAL)) {
     test(`${path} dichiara l'URL canonico ${url}`, async ({ page, issues }) => {
@@ -442,7 +451,7 @@ test.describe('Indicizzazione', () => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const locs = [...(await res.text()).matchAll(/<loc>(.+?)<\/loc>/g)].map(m => m[1]);
-    expect(locs.sort()).toEqual(['https://doppionodotappeti.it/', 'https://doppionodotappeti.it/policy.html']);
+    expect(locs.sort()).toEqual(['https://doppionodotappeti.it/', 'https://doppionodotappeti.it/chi-siamo.html', 'https://doppionodotappeti.it/policy.html']);
     for (const loc of locs) {
       const r = await request.get(new URL(loc).pathname);
       expect(r.status(), loc).toBe(200);
@@ -595,7 +604,7 @@ test.describe('SEO della pagina', () => {
     await expect(page).toHaveTitle('Privacy Policy - Doppio Nodo');
   });
 
-  for (const path of ['/', '/policy.html']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html']) {
     test(`${path}: nel footer telefoni ed email sono cliccabili e il copyright è aggiornato`, async ({ page, issues }) => {
       await openPage(page, path);
       const footer = page.locator('footer');
@@ -630,7 +639,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     }, id).catch(() => 'pagina in caricamento'), { message: `#${id} appena sotto la navbar`, timeout: 10_000 }).toBe('ok');
   }
 
-  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
+  for (const [name, id] of [['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
     test(`menu: "${name}"`, async ({ page, issues, isMobile }) => {
       await openPage(page, '/index.html');
       if (isMobile) await page.locator('label.menu-btn i').click();
@@ -639,7 +648,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     });
   }
 
-  for (const [name, id] of [['Chi siamo', 'chi-siamo'], ['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo']]) {
+  for (const [name, id] of [['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo']]) {
     test(`footer: "${name}"`, async ({ page, issues }) => {
       await openPage(page, '/');
       await page.locator('footer').getByRole('link', { name, exact: true }).click();
@@ -651,6 +660,19 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     await openPage(page, '/policy.html');
     await page.locator('#link-cookie').click();
     await titoloSottoLaNavbar(page, 'cookie');
+  });
+
+  test('i vecchi link a /#chi-siamo portano al Chi siamo breve della home', async ({ page, issues }) => {
+    await openPage(page, '/#chi-siamo');
+    await titoloSottoLaNavbar(page, 'chi-siamo');
+  });
+
+  test('i riquadri sotto la prima schermata portano alle sezioni', async ({ page, issues }) => {
+    for (const [name, id] of [['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio']]) {
+      await openPage(page, '/');
+      await page.locator('.servizi-riquadri').getByRole('link', { name: new RegExp(`^${name}`) }).click();
+      await titoloSottoLaNavbar(page, id);
+    }
   });
 
   test('arrivando da un link esterno con l\'ancora (index.html#lavaggio)', async ({ page, issues }) => {
@@ -718,7 +740,7 @@ test.describe('Movimento leggero', () => {
 });
 
 test.describe('Footer', () => {
-  for (const path of ['/', '/policy.html']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html']) {
     test(`${path}: il footer ha logo, Negozio con "Come arrivare", Contatti, Pagine e note legali`, async ({ page, issues }) => {
       await openPage(page, path);
       const footer = page.locator('footer.footer-nuovo');
@@ -730,11 +752,11 @@ test.describe('Footer', () => {
       await expect(legali.getByRole('link', { name: 'Cookie policy' })).toHaveAttribute('href', 'policy.html#cookie');
     });
 
-    test(`${path}: le voci del footer sono quelle del menu in alto, senza Contatti`, async ({ page, issues }) => {
+    test(`${path}: le voci del footer sono Home e quelle del menu in alto, senza Contatti`, async ({ page, issues }) => {
       await openPage(page, path);
       const menu = await page.locator('nav ul a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!.replace(/^#/, '/#')]));
       const footer = await page.locator('.fn-col ul a').evaluateAll(as => as.map(a => [a.textContent!.trim(), a.getAttribute('href')!]));
-      expect(footer).toEqual(menu.filter(([nome]) => nome !== 'Contatti'));
+      expect(footer).toEqual([['Home', '/'], ...menu.filter(([nome]) => nome !== 'Contatti')]);
     });
   }
 
@@ -817,7 +839,7 @@ test.describe('Accessibilità', () => {
 });
 
 test.describe('Un solo indirizzo per la home', () => {
-  for (const path of ['/', '/policy.html', '/404.html']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html', '/404.html']) {
     test(`${path}: nessun link punta a index.html`, async ({ page, issues }) => {
       await openPage(page, path);
       const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
@@ -826,11 +848,10 @@ test.describe('Un solo indirizzo per la home', () => {
   }
 
   for (const partenza of ['/#chi-siamo', '/policy.html']) {
-    test(`da ${partenza} "Home" porta in cima alla home`, async ({ page, issues, isMobile }) => {
+    test(`da ${partenza} il logo porta in cima alla home`, async ({ page, issues }) => {
       await openPage(page, partenza);
       if (partenza.includes('#')) await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
-      if (isMobile) await page.locator('label.menu-btn i').click();
-      await page.locator('nav ul').getByRole('link', { name: 'Home', exact: true }).click();
+      await page.locator('nav .logo a').click();
       await expect(page).toHaveURL(/:\d+\/$/);
       await page.waitForLoadState('load');
       await page.waitForTimeout(800); // dà il tempo a un eventuale scorrimento sbagliato di partire
@@ -838,21 +859,33 @@ test.describe('Un solo indirizzo per la home', () => {
     });
   }
 
-  test('il menu evidenzia solo la voce attuale', async ({ page, issues, isMobile }) => {
+  test('la voce evidenziata segue la sezione mentre si scorre', async ({ page, issues, isMobile }) => {
     await openPage(page, '/');
     const attive = page.locator('nav ul a.active');
-    await expect(attive).toHaveText(['Home']);
-    for (const name of ['Chi siamo', 'Restauro', 'Contatti']) {
-      if (isMobile) await page.locator('label.menu-btn i').click();
-      await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
-      await expect(attive).toHaveText([name]);
+    await expect(attive).toHaveCount(0); // prima schermata e riquadri: nessuna sezione del menu
+    for (const [id, voce] of [['tappeti', 'Tappeti'], ['galleria', 'Tappeti'], ['restauro', 'Restauro'], ['lavaggio', 'Lavaggio'], ['chi-siamo', 'Chi siamo'], ['dove_siamo', 'Dove siamo']]) {
+      await page.evaluate(id => { const el = document.getElementById(id)!; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 100); }, id);
+      await expect(attive, `a #${id}`).toHaveText([voce]);
     }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(attive).toHaveCount(0);
+    // Contatti si accende solo arrivandoci con la sua voce
+    if (isMobile) await page.locator('label.menu-btn i').click();
+    await page.locator('nav ul').getByRole('link', { name: 'Contatti' }).click();
+    await expect(attive).toHaveText(['Contatti']);
+  });
+
+  test('nelle altre pagine è evidenziata la voce della pagina', async ({ page, issues }) => {
+    await openPage(page, '/chi-siamo.html');
+    await expect(page.locator('nav ul a.active')).toHaveText(['Chi siamo']);
+    await openPage(page, '/policy.html');
+    await expect(page.locator('nav ul a.active')).toHaveCount(0);
   });
 });
 
 // Senza il file del peso o del corsivo giusto il browser li finge, deformando le lettere.
 test.describe('Caratteri', () => {
-  for (const path of ['/', '/policy.html', '/pagina-che-non-esiste']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html', '/pagina-che-non-esiste']) {
     test(`nessun grassetto o corsivo finto in ${path}`, async ({ page, issues }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -876,4 +909,116 @@ test.describe('Caratteri', () => {
       expect(finti).toEqual([]);
     });
   }
+});
+
+test.describe('Home: ordine delle sezioni', () => {
+  test('prima schermata, riquadri, Tappeti, Restauro, Lavaggio, Chi siamo, Dove siamo', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const ordine = await page.evaluate(() => {
+      const ids = ['carouselExampleFade', 'servizi', 'tappeti', 'galleria', 'restauro', 'lavaggio', 'chi-siamo', 'dove_siamo'];
+      return ids.map(id => document.getElementById(id)).sort((a, b) => a!.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).map(e => e!.id);
+    });
+    expect(ordine).toEqual(['carouselExampleFade', 'servizi', 'tappeti', 'galleria', 'restauro', 'lavaggio', 'chi-siamo', 'dove_siamo']);
+    await expect(page.locator('#tappeti')).toHaveText('Articoli e tappeti pregiati');
+    await expect(page.locator('#restauro ~ .prima-dopo-home figcaption')).toHaveText(['Prima', 'Dopo']);
+  });
+
+  test('i tre riquadri hanno titolo, una riga e portano alle sezioni', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const riquadri = page.locator('.servizi-riquadri a.riquadro');
+    await expect(riquadri.locator('.riquadro-titolo')).toHaveText(['Tappeti', 'Restauro', 'Lavaggio']);
+    for (const r of await riquadri.locator('.riquadro-riga').all()) await expect(r).not.toBeEmpty();
+    expect(await riquadri.evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['#galleria', '#restauro', '#lavaggio']);
+  });
+
+  test('Chi siamo breve: illustrazione, due frasi e il link alla storia', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const breve = page.locator('#chi-siamo');
+    await expect(breve.locator('h2')).toHaveText('Chi siamo');
+    await expect(breve.locator('img')).toHaveAttribute('alt', /^Illustrazione: un bambino gioca su un tappeto blu/);
+    await expect(breve).toContainText("Doppio Nodo nasce dal sogno di un bambino. Ali ha solo sei anni quando, nei bazar, impara dallo zio i segreti del tappeto.");
+    await expect(breve.getByRole('link', { name: 'Leggi la storia ›' })).toHaveAttribute('href', '/chi-siamo.html');
+    // la storia intera ora è solo nella sua pagina
+    await expect(page.getByText('guidato dallo zio')).toHaveCount(0);
+  });
+});
+
+test.describe('Pagina Chi siamo', () => {
+  const ALT = [
+    'Illustrazione: un bambino gioca su un tappeto blu con animali, e alcuni animali prendono vita intorno a lui',
+    'Illustrazione: il bambino corre in un bazar di tappeti insieme agli animali, tra mercanti e artigiani',
+    'Illustrazione: un uomo di spalle guarda la vetrina di Doppio Nodo, con il tappeto blu esposto e gli animali accanto',
+  ];
+
+  test('ha un solo h1, la storia intera e le tre illustrazioni nell\'ordine giusto', async ({ page, issues }) => {
+    await openPage(page, '/chi-siamo.html');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText('Chi siamo');
+    const storia = page.locator('main.storia');
+    for (const frase of ['Doppio Nodo nasce dal sogno di un bambino.', 'stringe amicizia con i mercanti e gli artigiani del posto',
+      'Ali apre il suo negozio', "da più di trent'anni un punto di riferimento a Genova", 'Raccontano una storia.',
+      'una piccola, ma importante parte dei vostri ricordi.']) await expect(storia).toContainText(frase);
+    expect(await storia.locator('img').evaluateAll(i => i.map(x => x.getAttribute('alt')))).toEqual(ALT);
+    // ordine: frase d'apertura, sogno, paragrafo sui bazar, bazar, il resto della storia, negozio in fondo
+    const ordine = await storia.evaluate(m => [...m.children].map(e => e.tagName === 'FIGURE' ? 'img:' + e.querySelector('img')!.getAttribute('src')!.split('/').pop()!.split('-')[0] : e.tagName === 'P' ? e.textContent!.trim().slice(0, 12) : e.tagName));
+    expect(ordine).toEqual(['H1', 'Doppio Nodo ', 'img:sogno', 'Ali ha solo ', 'img:bazar', 'Crescendo, i', "Ed è grazie ", 'Siamo onorat', 'img:negozio', 'DIV']);
+  });
+
+  test('le illustrazioni sono WebP leggere, con width e height; solo la prima si carica subito', async ({ page, issues, request }) => {
+    await openPage(page, '/chi-siamo.html');
+    const imgs = await page.locator('main.storia img').evaluateAll(i => i.map(x => ({
+      loading: x.getAttribute('loading'), w: x.getAttribute('width'), h: x.getAttribute('height'),
+      srcset: x.getAttribute('srcset')!.split(',').map(s => s.trim().split(' ')[0]),
+    })));
+    expect(imgs.map(i => i.loading)).toEqual([null, 'lazy', 'lazy']);
+    for (const i of imgs) {
+      expect(i.w && i.h).toBeTruthy();
+      for (const f of i.srcset) {
+        expect(f).toMatch(/\.webp$/);
+        const res = await request.get('/' + f);
+        expect(res.status(), f).toBe(200);
+        expect((await res.body()).length, `${f}: peso`).toBeLessThan(200 * 1024);
+      }
+    }
+  });
+
+  test('le illustrazioni si fondono con la pagina: niente cornici, ombre o angoli arrotondati', async ({ page, issues }) => {
+    await openPage(page, '/chi-siamo.html');
+    for (const img of await page.locator('main.storia img').all()) {
+      const st = await img.evaluate(e => { const c = getComputedStyle(e); return [c.mixBlendMode, c.borderStyle, c.boxShadow, c.borderRadius]; });
+      expect(st).toEqual(['multiply', 'none', 'none', '0px']);
+    }
+  });
+
+  test('su telefono le illustrazioni sono a tutta larghezza, in una colonna', async ({ page, issues, isMobile }) => {
+    test.skip(!isMobile, 'solo mobile');
+    await openPage(page, '/chi-siamo.html');
+    const larghezza = page.viewportSize()!.width;
+    for (const img of await page.locator('main.storia img').all()) {
+      const b = (await img.boundingBox())!;
+      expect(Math.round(b.x)).toBe(0);
+      expect(Math.round(b.width)).toBe(larghezza);
+    }
+  });
+
+  test('chiude con "Vedi i tappeti" e "Come arrivare"', async ({ page, issues }) => {
+    await openPage(page, '/chi-siamo.html');
+    const link = page.locator('.storia-link a');
+    await expect(link).toHaveText(['Vedi i tappeti', 'Come arrivare']);
+    expect(await link.evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['/#galleria', '/#dove_siamo']);
+  });
+
+  test('ha title, description, canonical e anteprima social propri', async ({ page, issues, request }) => {
+    await openPage(page, '/chi-siamo.html');
+    await expect(page).toHaveTitle(/^Chi siamo - Doppio Nodo/);
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).toMatch(/Genova/);
+    const og = async (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+    expect(await og('og:url')).toBe('https://doppionodotappeti.it/chi-siamo.html');
+    expect(await og('og:title')).toMatch(/^Chi siamo/);
+    const img = await og('og:image');
+    expect(img).toBe('https://doppionodotappeti.it/images/anteprima-chi-siamo.jpg');
+    const res = await request.get(new URL(img!).pathname);
+    expect(res.status()).toBe(200);
+    expect((await res.body()).length).toBeLessThan(300 * 1024);
+  });
 });

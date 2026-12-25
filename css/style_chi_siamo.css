@@ -1,0 +1,166 @@
+/* Pagina "Chi siamo": la storia del negozio intorno a tre illustrazioni.
+   Stesso stile della home sotto la prima schermata (Cormorant Garamond, filo sabbia sotto il titolo,
+   testo in una colonna stretta), ma su fondo avorio, il colore della carta delle illustrazioni.
+
+   Le illustrazioni si fondono con la pagina senza alcun riquadro: nei file WebP la carta è stata
+   portata al bianco, e con mix-blend-mode: multiply il bianco prende esattamente il colore della
+   pagina (le parti disegnate si scuriscono appena, come se fossero stampate sulla stessa carta). */
+
+:root {
+  --avorio: #f7f0dd;
+  --inchiostro: #1f1b18;
+  --testo: #3a332d;
+  --filo: #c9b38c;
+}
+
+html,
+body {
+  background: var(--avorio);
+}
+
+.storia {
+  padding: 80px 0 120px;
+  color: var(--testo);
+}
+
+.storia h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  color: var(--inchiostro);
+  text-align: center;
+  letter-spacing: 0.2px;
+  margin: 88px 0 40px;
+}
+
+.storia h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin: 22px auto 0;
+  background: var(--filo);
+}
+
+/* testo: colonna stretta allineata a sinistra, come nella home */
+.storia > p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.32em !important;
+  line-height: 1.75;
+  color: var(--testo);
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.storia > p {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.storia > p + p {
+  margin-top: 1.1em !important;
+}
+
+/* la prima frase, subito sotto il titolo e sopra la prima illustrazione */
+.storia > p.apertura {
+  margin-top: 0;
+  margin-bottom: 40px !important;
+  font-style: italic;
+  font-size: 1.75em !important;
+  line-height: 1.4;
+  color: var(--inchiostro);
+  text-align: center;
+}
+
+/* --- Illustrazioni: niente cornici, ombre o angoli arrotondati --- */
+.ill {
+  margin: 0;
+}
+
+.illustrazione {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* le illustrazioni separano i paragrafi: stessa larghezza e stesso respiro sopra e sotto */
+.ill-larga {
+  max-width: 960px;
+  margin: 0 auto 56px;
+  padding: 0 24px;
+}
+
+.storia > p + .ill-larga {
+  margin-top: 56px;
+}
+
+/* --- I due link in fondo --- */
+.storia-link {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 48px;
+  padding: 0 24px;
+}
+
+.pulsante {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  min-width: 190px;
+  padding: 10px 26px;
+  border-radius: 4px;
+  font-family: 'Philosopher', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pulsante-pieno {
+  background: var(--inchiostro);
+  color: #fff;
+  border: 1px solid var(--inchiostro);
+}
+
+.pulsante-pieno:hover {
+  background: #3a342e;
+  color: #fff;
+}
+
+.pulsante-vuoto {
+  color: var(--inchiostro);
+  border: 1px solid var(--inchiostro);
+}
+
+.pulsante-vuoto:hover {
+  background: var(--inchiostro);
+  color: #fff;
+}
+
+.pulsante:focus-visible {
+  outline: 3px solid var(--inchiostro);
+  outline-offset: 3px;
+}
+
+/* --- Telefono e tablet stretti: una colonna, illustrazioni a tutta larghezza --- */
+@media (max-width: 899px) {
+  .ill-larga {
+    padding: 0;
+  }
+}
+
+@media (max-width: 575px) {
+  .storia h1 {
+    margin-top: 56px;
+  }
+
+  .storia > p.apertura {
+    font-size: 1.5em !important;
+    margin-bottom: 32px !important;
+  }
+}
