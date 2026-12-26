@@ -997,20 +997,20 @@ test.describe('Dicono di noi', () => {
       await expect(stelle).toHaveText('★★★★★');
       await expect(stelle).toHaveAttribute('role', 'img');
       await expect(stelle).toHaveAttribute('aria-label', '5 stelle su 5');
-      await expect(sc.locator('.scheda-piede span')).toHaveText('Recensione su Google');
-      // la "G" ufficiale di Google, decorativa: alt vuoto
-      const g = sc.locator('.scheda-piede img');
+      // in basso a sinistra: la G e il testo sono un unico link, uguale in tutte le schede
+      const link = sc.locator('a');
+      await expect(link).toHaveCount(1);
+      await expect(link.locator('span').first()).toHaveText('Recensioni su Google ›');
+      await expect(link).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      // la "G" ufficiale di Google, dentro il link, decorativa: alt vuoto
+      const g = link.locator('img');
       await expect(g).toHaveAttribute('src', 'images/google-g.svg');
       await expect(g).toHaveAttribute('alt', '');
-      await expect(sc.locator('a')).toHaveCount(0);
     }
-    // un solo link a tutte le recensioni, sotto la giostra
-    const link = sezione.locator('a');
-    await expect(link).toHaveCount(1);
-    await expect(link).toContainText('Leggi tutte le recensioni ›');
-    await expect(link).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
-    await expect(link).toHaveAttribute('target', '_blank');
-    await expect(link).toHaveAttribute('rel', 'noopener');
+    // nessun altro link nella sezione (quello sotto la giostra è stato tolto)
+    await expect(sezione.locator('a')).toHaveCount(4);
     // niente foto dei clienti, script esterni o dati strutturati di recensione
     await expect(sezione.locator('img:not(.scheda-piede img), iframe, script')).toHaveCount(0);
     const jsonld = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -1041,6 +1041,44 @@ test.describe('Dicono di noi', () => {
     expect(r.misura).toBe(info.project.name === 'mobile' ? '21px' : '24px');
     expect(r.nome).toBe('700');
     expect(r.philosopher, 'tutto in Cormorant').toBe(0);
+  });
+
+  test('link alle recensioni: testo scuro, filo dorato solo sotto il testo, alto almeno 44 px', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const r = await page.evaluate(() => {
+      const sc = document.querySelector('.giostra .scheda.corrente')!;
+      const a = sc.querySelector('.scheda-piede a')!, testo = a.querySelector('span')!;
+      const ca = getComputedStyle(a), ct = getComputedStyle(testo);
+      const ba = a.getBoundingClientRect(), bs = sc.getBoundingClientRect(), bc = sc.querySelector('blockquote')!.getBoundingClientRect();
+      return { colore: ca.color, decorazioneLink: ca.textDecorationLine, decorazioneTesto: ct.textDecorationLine, filo: ct.textDecorationColor,
+        alto: ba.height, dentro: ba.bottom <= bs.bottom && ba.top >= bc.bottom, sinistra: ba.left - bs.left };
+    });
+    expect(r.colore, 'testo scuro, come gli altri link').toBe('rgb(31, 27, 24)');
+    expect(r.decorazioneLink, 'niente sottolineatura sotto la G').toBe('none');
+    expect(r.decorazioneTesto).toBe('underline');
+    expect(r.filo).toBe('rgb(201, 179, 140)');
+    expect(r.alto).toBeGreaterThanOrEqual(44);
+    expect(r.dentro, 'il link resta dentro la scheda, sotto il testo').toBe(true);
+    expect(r.sinistra, 'in basso a sinistra').toBeLessThan(60);
+  });
+
+  test('nelle schede nascoste il link non si raggiunge con Tab', async ({ page, issues }) => {
+    await openPage(page, '/');
+    await page.locator('.giostra').scrollIntoViewIfNeeded();
+    const tab = async () => {
+      // parte dalla freccia "precedente", che nel codice viene subito dopo le schede: si torna indietro con Maiusc+Tab
+      await page.locator('.giostra-prec').focus();
+      await page.keyboard.press('Shift+Tab');
+      return page.evaluate(() => document.activeElement!.closest('.scheda')?.querySelector('.scheda-nome')!.textContent);
+    };
+    expect(await tab()).toBe('Giulia B.');
+    // dall'ultima alla prima: l'ultima sta ancora sfumando, ma il suo link non si deve raggiungere
+    await page.locator('.giostra-puntini button').nth(3).click();
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Gianluca C.');
+    await page.waitForTimeout(500);
+    await page.locator('.giostra-succ').click();
+    expect(await tab()).toBe('Giulia B.');
+    expect(await page.locator('.giostra .scheda').evaluateAll(es => es.map(e => (e as HTMLElement).inert))).toEqual([false, true, true, true]);
   });
 
   test('una alla volta: frecce, puntini, tastiera e dito, senza far saltare la pagina', async ({ page, issues }, info) => {
@@ -1089,13 +1127,13 @@ test.describe('Dicono di noi', () => {
     await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
     expect(await misura()).toEqual(prima);
 
-    // computer: frecce ai lati, centrate sulla scheda, puntini sotto, poi il link.
-    // telefono: freccia, puntini, freccia sulla stessa riga sotto la scheda, poi il link.
+    // computer: frecce ai lati, centrate sulla scheda, puntini sotto.
+    // telefono: freccia, puntini, freccia sulla stessa riga sotto la scheda.
     const pos = await page.evaluate(() => {
       const r = (q: string) => document.querySelector(q)!.getBoundingClientRect();
-      const s = r('.giostra .scheda.corrente'), p = r('.giostra-prec'), n = r('.giostra-succ'), d = r('.giostra-puntini'), l = r('.recensioni-tutte a');
+      const s = r('.giostra .scheda.corrente'), p = r('.giostra-prec'), n = r('.giostra-succ'), d = r('.giostra-puntini');
       const mezzo = (b: DOMRect) => (b.top + b.bottom) / 2;
-      return { s: mezzo(s), p: mezzo(p), n: mezzo(n), d: mezzo(d), sotto: s.bottom, dTop: d.top, lTop: l.top, dBottom: d.bottom, pBottom: p.bottom,
+      return { s: mezzo(s), p: mezzo(p), n: mezzo(n), d: mezzo(d), sotto: s.bottom, dTop: d.top,
         pRight: p.right, nLeft: n.left, dLeft: d.left, dRight: d.right, sLeft: s.left, sRight: s.right, lato: p.width, dentro: p.left >= 0 && n.right <= innerWidth };
     });
     expect(pos.dentro).toBe(true);
@@ -1106,14 +1144,12 @@ test.describe('Dicono di noi', () => {
       expect(Math.abs(pos.n - pos.d)).toBeLessThan(1);
       expect(pos.pRight).toBeLessThan(pos.dLeft);
       expect(pos.nLeft).toBeGreaterThan(pos.dRight);
-      expect(pos.lTop).toBeGreaterThan(pos.pBottom);
     } else {
       expect(Math.abs(pos.p - pos.s)).toBeLessThan(1);
       expect(Math.abs(pos.n - pos.s)).toBeLessThan(1);
       expect(pos.pRight).toBeGreaterThan(pos.sLeft - 1); // a cavallo del bordo
       expect(pos.nLeft).toBeLessThan(pos.sRight + 1);
       expect(pos.dTop).toBeGreaterThan(pos.sotto);
-      expect(pos.lTop).toBeGreaterThan(pos.dBottom);
     }
   });
 
@@ -1144,7 +1180,8 @@ test.describe('Dicono di noi', () => {
     expect(new Set(tops).size).toBe(4);
     await expect(page.locator('.giostra-freccia')).toHaveCount(2);
     await expect(page.locator('.giostra-freccia:visible, .giostra-puntini:visible')).toHaveCount(0);
-    await expect(page.locator('.recensioni-tutte a')).toBeVisible();
+    // i link si vedono e si raggiungono tutti
+    for (const a of await page.locator('.giostra .scheda-piede a').all()) await expect(a).toBeVisible();
     await ctx.close();
   });
 });

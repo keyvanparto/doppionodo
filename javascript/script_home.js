@@ -88,7 +88,8 @@
 
     function mostra(i) {
       attuale = (i + schede.length) % schede.length;
-      schede.forEach(function(s, n) { s.classList.toggle("corrente", n === attuale); });
+      // le schede nascoste sono "inert": il loro link non si raggiunge con Tab (nemmeno durante la dissolvenza)
+      schede.forEach(function(s, n) { s.classList.toggle("corrente", n === attuale); s.inert = n !== attuale; });
       puntini.forEach(function(p, n) {
         if (n === attuale) p.setAttribute("aria-current", "true");
         else p.removeAttribute("aria-current");
