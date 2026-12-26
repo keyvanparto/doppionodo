@@ -92,11 +92,36 @@ input[type="checkbox"] {
   display: none;
 }
 
+/* Computer (da 1440 px): voci allineate a destra, con lo stesso margine del logo a sinistra.
+   Il logo disegnato comincia a 91 px (il PNG ha 62 px trasparenti su 1200), il testo di
+   "Contatti" finisce 15 px prima del bordo della sua voce: 91 - 15 = 76 px. */
+@media (min-width: 1440px) {
+  nav {
+    padding-right: 76px;
+  }
+
+  nav ul {
+    margin: 40px 0 0 auto;
+  }
+
+  nav ul li a {
+    left: 0;
+  }
+}
+
+/* Su computer e portatili l'ultima voce finisce esattamente al margine destro */
+@media (min-width: 1024px) {
+  nav ul li:last-child {
+    margin-right: 0;
+  }
+}
+
 /* Portatili (1024-1439 px): menu orizzontale con logo più piccolo, voci allineate a destra.
    Sotto i 1024 px resta il menu hamburger. */
 @media (min-width: 1024px) and (max-width: 1439px) {
+  /* logo disegnato a 40 + 15,5 = 55,5 px; testo dell'ultima voce 12 px dentro il bordo */
   nav {
-    padding: 0 30px 0 40px;
+    padding: 0 44px 0 40px;
   }
 
   .logo {
@@ -124,6 +149,10 @@ input[type="checkbox"] {
 }
 
 @media (min-width: 1024px) and (max-width: 1199px) {
+  nav {
+    padding-right: 48px;
+  }
+
   nav ul li a {
     padding: 8px 8px;
     font-size: 17px;

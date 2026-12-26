@@ -77,13 +77,60 @@
     });
   })();
 
+  // Dicono di noi: una recensione alla volta, con frecce, puntini, tastiera e dito.
+  // Niente scorrimento automatico. Senza questo script le recensioni restano una sotto l'altra.
+  (function() {
+    var giostra = document.querySelector(".giostra");
+    if (!giostra) return;
+    var schede = giostra.querySelectorAll(".scheda");
+    var puntini = giostra.querySelectorAll(".giostra-puntini button");
+    var attuale = 0;
+
+    function mostra(i) {
+      attuale = (i + schede.length) % schede.length;
+      schede.forEach(function(s, n) { s.classList.toggle("corrente", n === attuale); });
+      puntini.forEach(function(p, n) {
+        if (n === attuale) p.setAttribute("aria-current", "true");
+        else p.removeAttribute("aria-current");
+      });
+    }
+
+    giostra.classList.add("attiva");
+    giostra.querySelectorAll("[hidden]").forEach(function(e) { e.hidden = false; });
+    mostra(0);
+
+    giostra.querySelector(".giostra-prec").addEventListener("click", function() { mostra(attuale - 1); });
+    giostra.querySelector(".giostra-succ").addEventListener("click", function() { mostra(attuale + 1); });
+    puntini.forEach(function(p, n) { p.addEventListener("click", function() { mostra(n); }); });
+
+    // frecce della tastiera, solo quando il fuoco è dentro le recensioni
+    giostra.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); mostra(attuale - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); mostra(attuale + 1); }
+    });
+
+    var inizioX = null, inizioY = null;
+    var area = giostra.querySelector(".giostra-schede");
+    area.addEventListener("touchstart", function(e) {
+      inizioX = e.touches[0].clientX; inizioY = e.touches[0].clientY;
+    }, { passive: true });
+    area.addEventListener("touchend", function(e) {
+      if (inizioX === null) return;
+      var dx = e.changedTouches[0].clientX - inizioX;
+      var dy = e.changedTouches[0].clientY - inizioY;
+      inizioX = null;
+      // solo un gesto orizzontale: chi scorre la pagina in verticale non cambia recensione
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) mostra(dx < 0 ? attuale + 1 : attuale - 1);
+    });
+  })();
+
   // Movimento leggero: titoli, testi, gruppi di tappeti, foto e colonne compaiono salendo
   // appena quando ci si arriva scorrendo. Ogni gruppo della galleria compare tutto insieme.
   // Con "riduci animazioni" (o senza IntersectionObserver) tutto resta fermo e visibile.
   (function() {
     if (!("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var parti = document.querySelectorAll(".main h2, .main h3, .paragraph, .riquadro, .chi-siamo-corpo, .galleria-intro, .galleria-nota, .galleria-tappeti, .prima-dopo-home figure, .contatti-blocco, .foto-negozio, .fn-alto > div");
+    var parti = document.querySelectorAll(".main h2, .main h3, .paragraph, .riquadro, .chi-siamo-corpo, .giostra, .galleria-intro, .galleria-nota, .galleria-tappeti, .prima-dopo-home figure, .contatti-blocco, .foto-negozio, .fn-alto > div");
     var osservatore = new IntersectionObserver(function(voci) {
       voci.forEach(function(v) {
         if (v.isIntersecting) {
@@ -91,7 +138,7 @@
           osservatore.unobserve(v.target);
         }
       });
-    }, { rootMargin: "0px 0px -8% 0px" });
+    }, { rootMargin: "0px 0px 15% 0px" }); // parte poco prima che la sezione entri nello schermo
     parti.forEach(function(p) {
       // le colonne affiancate (riquadri, prima/dopo, Dove siamo, footer) arrivano a pochi istanti l'una dall'altra
       if (p.matches(".riquadro, .prima-dopo-home figure, .contatti-blocco, .fn-alto > div")) {

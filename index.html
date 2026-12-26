@@ -309,6 +309,71 @@
         </div>
         </section>
 
+        <!-- Dicono di noi: quattro recensioni dalla scheda Google, parola per parola (niente widget né dati strutturati).
+             Senza JavaScript si vedono tutte, una sotto l'altra; con JavaScript una alla volta (script_home.js). -->
+        <section class="recensioni" aria-labelledby="titolo-recensioni">
+          <h2 class="titolo-principale-sezione" id="titolo-recensioni">Dicono di noi</h2>
+          <div class="giostra" aria-roledescription="carosello" aria-label="Recensioni">
+            <div class="giostra-schede" aria-live="polite">
+              <figure class="scheda" aria-label="Recensione 1 di 4">
+                <figcaption class="scheda-testa">
+                  <span class="scheda-iniziale" aria-hidden="true">G</span>
+                  <span class="scheda-chi"><cite class="scheda-nome">Giulia B.</cite><span class="scheda-stelle" role="img" aria-label="5 stelle su 5">★★★★★</span></span>
+                </figcaption>
+                <blockquote class="scheda-testo"><p>Un professionista eccezionale e una persona davvero stupenda. Dedica tempo e attenzione al cliente con spiegazioni dettagliate e grande competenza. Capace di trasmettere tutto il suo amore per la bellezza e per questo mestiere. Io ho portato due tappeti a lavare e restaurare. Consigliatissimo.</p></blockquote>
+                <div class="scheda-piede">
+                  <img src="images/google-g.svg" width="18" height="18" alt="">
+                  <span>Recensione su Google</span>
+                </div>
+              </figure>
+              <figure class="scheda" aria-label="Recensione 2 di 4">
+                <figcaption class="scheda-testa">
+                  <span class="scheda-iniziale" aria-hidden="true">C</span>
+                  <span class="scheda-chi"><cite class="scheda-nome">Chiara B.</cite><span class="scheda-stelle" role="img" aria-label="5 stelle su 5">★★★★★</span></span>
+                </figcaption>
+                <blockquote class="scheda-testo"><p>Sono cliente da tanto tempo e il livello di servizio e la loro gentilezza non smettono di stupirmi! Lo consiglio vivamente!</p></blockquote>
+                <div class="scheda-piede">
+                  <img src="images/google-g.svg" width="18" height="18" alt="">
+                  <span>Recensione su Google</span>
+                </div>
+              </figure>
+              <figure class="scheda" aria-label="Recensione 3 di 4">
+                <figcaption class="scheda-testa">
+                  <span class="scheda-iniziale" aria-hidden="true">V</span>
+                  <span class="scheda-chi"><cite class="scheda-nome">Valentina V.</cite><span class="scheda-stelle" role="img" aria-label="5 stelle su 5">★★★★★</span></span>
+                </figcaption>
+                <blockquote class="scheda-testo"><p>Contentissima di aver trovato questa chicca, Alì è stato molto gentile e disponibile, mi ha aiutato a scegliere il mio primo tappeto persiano e mi ha raccontato un sacco di storie interessanti! Super consigliato!</p></blockquote>
+                <div class="scheda-piede">
+                  <img src="images/google-g.svg" width="18" height="18" alt="">
+                  <span>Recensione su Google</span>
+                </div>
+              </figure>
+              <figure class="scheda" aria-label="Recensione 4 di 4">
+                <figcaption class="scheda-testa">
+                  <span class="scheda-iniziale" aria-hidden="true">G</span>
+                  <span class="scheda-chi"><cite class="scheda-nome">Gianluca C.</cite><span class="scheda-stelle" role="img" aria-label="5 stelle su 5">★★★★★</span></span>
+                </figcaption>
+                <blockquote class="scheda-testo"><p>Il proprietario molto capace, con grande esperienza nel settore, di sua cultura per altro, negozio molto ben fornito.</p></blockquote>
+                <div class="scheda-piede">
+                  <img src="images/google-g.svg" width="18" height="18" alt="">
+                  <span>Recensione su Google</span>
+                </div>
+              </figure>
+            </div>
+            <button type="button" class="giostra-freccia giostra-prec" aria-label="Recensione precedente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="giostra-freccia giostra-succ" aria-label="Recensione successiva" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="giostra-puntini" hidden>
+              <button type="button" aria-label="Recensione 1 di 4"></button>
+              <button type="button" aria-label="Recensione 2 di 4"></button>
+              <button type="button" aria-label="Recensione 3 di 4"></button>
+              <button type="button" aria-label="Recensione 4 di 4"></button>
+            </div>
+          </div>
+          <div class="recensioni-tutte">
+            <a href="https://maps.app.goo.gl/56WNiNqkpHKAGqkCA" target="_blank" rel="noopener">Leggi tutte le recensioni ›<span class="visually-hidden"> (si apre in una nuova scheda)</span></a>
+          </div>
+        </section>
+
         <!-- Chi siamo in breve: la storia intera è in chi-siamo.html. L'id resta qui per i vecchi link. -->
         <section class="chi-siamo-breve" id="chi-siamo" aria-labelledby="titolo-chi-siamo">
           <h2 class="titolo-principale-sezione" id="titolo-chi-siamo">Chi siamo</h2>

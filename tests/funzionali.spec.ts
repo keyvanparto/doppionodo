@@ -1,6 +1,7 @@
 // Test funzionali: descrivono come il sito DEVE comportarsi.
 // Devono passare sempre: se uno diventa rosso dopo una modifica, qualcosa si è rotto.
-import { test, expect, openPage } from './fixtures';
+import { test, expect, openPage, openPageFrozen } from './fixtures';
+import type { Page } from '@playwright/test';
 
 const PAGES = ['/', '/index.html', '/policy.html', '/chi-siamo.html'];
 
@@ -277,7 +278,10 @@ test.describe('Immagini', () => {
         })),
       );
       expect(imgs.filter(i => !i.loaded).map(i => i.src), 'immagini non caricate').toEqual([]);
-      expect(imgs.filter(i => !i.alt?.trim()).map(i => i.src), 'immagini senza alt').toEqual([]);
+      // alt vuoto ammesso solo per le icone decorative (la "G" di Google accanto a "Recensione su Google")
+      const DECORATIVE = ['/images/google-g.svg'];
+      expect(imgs.filter(i => i.alt === null).map(i => i.src), 'immagini senza attributo alt').toEqual([]);
+      expect(imgs.filter(i => !i.alt?.trim() && !DECORATIVE.some(d => i.src.endsWith(d))).map(i => i.src), 'immagini senza alt').toEqual([]);
     });
   }
 });
@@ -700,7 +704,12 @@ test.describe('Menu alle varie larghezze', () => {
         const hamburger = getComputedStyle(document.querySelector('label.menu-btn i')!).display !== 'none';
         const logo = document.querySelector('.logo img')!.getBoundingClientRect();
         const voci = [...document.querySelectorAll('nav ul li a')].map(a => a.getBoundingClientRect());
-        return { hamburger, logoRight: logo.right, primo: voci[0].left, ultimo: voci.at(-1)!.right, altezze: voci.map(v => Math.round(v.height)), righe: new Set(voci.map(v => Math.round(v.top))).size };
+        // margini visibili: il logo PNG ha 62 px trasparenti su 1200 a sinistra; per l'ultima voce conta il testo
+        const logoVisibile = logo.left + logo.width * 62 / 1200;
+        const rg = document.createRange();
+        rg.selectNodeContents(document.querySelectorAll('nav ul li a')[5]);
+        const margineDestro = innerWidth - rg.getBoundingClientRect().right;
+        return { hamburger, logoRight: logo.right, logoVisibile, margineDestro, primo: voci[0].left, ultimo: voci.at(-1)!.right, altezze: voci.map(v => Math.round(v.height)), righe: new Set(voci.map(v => Math.round(v.top))).size };
       });
       if (width >= 1024) {
         expect(r.hamburger, 'hamburger nascosto').toBe(false);
@@ -708,6 +717,8 @@ test.describe('Menu alle varie larghezze', () => {
         expect(Math.max(...r.altezze), 'nessuna voce va a capo').toBeLessThan(45);
         expect(r.primo, 'le voci non toccano il logo').toBeGreaterThan(r.logoRight + 20);
         expect(r.ultimo, 'le voci non escono dallo schermo').toBeLessThan(width - 10);
+        // menu allineato a destra, con lo stesso margine che il logo ha a sinistra
+        expect(Math.abs(r.margineDestro - r.logoVisibile), `margine destro ${r.margineDestro} / logo ${r.logoVisibile}`).toBeLessThan(2);
       } else {
         expect(r.hamburger, 'hamburger visibile').toBe(true);
       }
@@ -717,6 +728,21 @@ test.describe('Menu alle varie larghezze', () => {
 });
 
 test.describe('Movimento leggero', () => {
+  test('dissolvenza breve (0,4 s) e spostamento piccolo (12 px)', async ({ page, issues }) => {
+    await openPage(page, '/');
+    // misurato su un elemento nuovo, fermo: quelli della pagina possono essere già a metà dissolvenza
+    const r = await page.evaluate(() => {
+      const e = document.createElement('div');
+      e.className = 'rivela';
+      document.querySelector('.main')!.appendChild(e);
+      const c = getComputedStyle(e);
+      const out = { durata: c.transitionDuration, spostamento: new DOMMatrix(c.transform).m42 };
+      e.remove();
+      return out;
+    });
+    expect(r).toEqual({ durata: '0.4s, 0.4s', spostamento: 12 });
+  });
+
   test('le parti compaiono quando ci si arriva, e ogni gruppo di tappeti compare tutto insieme', async ({ page, issues }) => {
     await openPage(page, '/');
     const gruppo = page.locator('.galleria-tappeti').first();
@@ -940,6 +966,186 @@ test.describe('Home: ordine delle sezioni', () => {
     await expect(breve.getByRole('link', { name: 'Leggi la storia ›' })).toHaveAttribute('href', '/chi-siamo.html');
     // la storia intera ora è solo nella sua pagina
     await expect(page.getByText('guidato dallo zio')).toHaveCount(0);
+  });
+});
+
+test.describe('Dicono di noi', () => {
+  const RECENSIONI = [
+    ['Giulia B.', 'Un professionista eccezionale e una persona davvero stupenda. Dedica tempo e attenzione al cliente con spiegazioni dettagliate e grande competenza. Capace di trasmettere tutto il suo amore per la bellezza e per questo mestiere. Io ho portato due tappeti a lavare e restaurare. Consigliatissimo.'],
+    ['Chiara B.', 'Sono cliente da tanto tempo e il livello di servizio e la loro gentilezza non smettono di stupirmi! Lo consiglio vivamente!'],
+    ['Valentina V.', 'Contentissima di aver trovato questa chicca, Alì è stato molto gentile e disponibile, mi ha aiutato a scegliere il mio primo tappeto persiano e mi ha raccontato un sacco di storie interessanti! Super consigliato!'],
+    ['Gianluca C.', 'Il proprietario molto capace, con grande esperienza nel settore, di sua cultura per altro, negozio molto ben fornito.'],
+  ];
+  const corrente = (page: Page) => page.locator('.giostra .scheda.corrente');
+
+  test('tra Lavaggio e Chi siamo, con titolo e le quattro recensioni parola per parola', async ({ page, issues }) => {
+    await openPage(page, '/');
+    const sezione = page.locator('section.recensioni');
+    await expect(sezione.locator('h2')).toHaveText('Dicono di noi');
+    const posizione = await page.evaluate(() => {
+      const r = document.querySelector('section.recensioni')!;
+      const dopo = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return [dopo(document.getElementById('lavaggio')!, r), dopo(r, document.getElementById('chi-siamo')!)];
+    });
+    expect(posizione).toEqual([true, true]);
+    const schede = sezione.locator('.scheda');
+    await expect(schede.locator('.scheda-nome')).toHaveText(RECENSIONI.map(r => r[0]));
+    await expect(schede.locator('blockquote p')).toHaveText(RECENSIONI.map(r => r[1]));
+    await expect(schede.locator('.scheda-iniziale')).toHaveText(['G', 'C', 'V', 'G']);
+    for (const sc of await schede.all()) {
+      const stelle = sc.locator('.scheda-stelle');
+      await expect(stelle).toHaveText('★★★★★');
+      await expect(stelle).toHaveAttribute('role', 'img');
+      await expect(stelle).toHaveAttribute('aria-label', '5 stelle su 5');
+      await expect(sc.locator('.scheda-piede span')).toHaveText('Recensione su Google');
+      // la "G" ufficiale di Google, decorativa: alt vuoto
+      const g = sc.locator('.scheda-piede img');
+      await expect(g).toHaveAttribute('src', 'images/google-g.svg');
+      await expect(g).toHaveAttribute('alt', '');
+      await expect(sc.locator('a')).toHaveCount(0);
+    }
+    // un solo link a tutte le recensioni, sotto la giostra
+    const link = sezione.locator('a');
+    await expect(link).toHaveCount(1);
+    await expect(link).toContainText('Leggi tutte le recensioni ›');
+    await expect(link).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener');
+    // niente foto dei clienti, script esterni o dati strutturati di recensione
+    await expect(sezione.locator('img:not(.scheda-piede img), iframe, script')).toHaveCount(0);
+    const jsonld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(jsonld.join(' ')).not.toMatch(/"(review|aggregateRating|Review|reviewCount)"/);
+  });
+
+  test('aspetto della scheda: avorio, bordo sottile, 4 px, niente ombra, testo dritto a sinistra', async ({ page, issues }, info) => {
+    await openPage(page, '/');
+    const r = await page.evaluate(() => {
+      const sc = document.querySelector('.giostra .scheda.corrente')!;
+      const c = getComputedStyle(sc);
+      const p = getComputedStyle(sc.querySelector('blockquote p')!);
+      // gli elementi con testo visibile proprio (non i contenitori né il testo per i lettori di schermo)
+      const tutti = [...sc.querySelectorAll('*')].filter(e => !e.closest('.visually-hidden') && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())).map(e => getComputedStyle(e).fontFamily);
+      return { sfondo: c.backgroundColor, bordo: c.borderTopWidth, raggio: c.borderTopLeftRadius, ombra: c.boxShadow,
+        larghezza: document.querySelector('.giostra')!.getBoundingClientRect().width,
+        corsivo: p.fontStyle, allineato: p.textAlign, misura: p.fontSize,
+        nome: getComputedStyle(sc.querySelector('.scheda-nome')!).fontWeight,
+        philosopher: tutti.filter(f => f.includes('Philosopher')).length };
+    });
+    expect(r.sfondo).toBe('rgb(251, 247, 238)');
+    expect(r.bordo).toBe('1px');
+    expect(r.raggio).toBe('4px');
+    expect(r.ombra).toBe('none');
+    expect(r.larghezza).toBeLessThanOrEqual(760);
+    expect(r.corsivo).toBe('normal');
+    expect(r.allineato).toBe('left');
+    expect(r.misura).toBe(info.project.name === 'mobile' ? '21px' : '24px');
+    expect(r.nome).toBe('700');
+    expect(r.philosopher, 'tutto in Cormorant').toBe(0);
+  });
+
+  test('una alla volta: frecce, puntini, tastiera e dito, senza far saltare la pagina', async ({ page, issues }, info) => {
+    await openPage(page, '/');
+    const giostra = page.locator('.giostra');
+    await giostra.scrollIntoViewIfNeeded();
+    // altezza della sezione e distanza tra il suo inizio e Chi siamo: la pagina sotto non si sposta
+    const misura = () => page.evaluate(() => {
+      const r = document.querySelector('section.recensioni')!.getBoundingClientRect();
+      return [r.height, document.getElementById('chi-siamo')!.getBoundingClientRect().top - r.top];
+    });
+    const prima = await misura();
+    await expect(corrente(page)).toHaveCount(1);
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
+    const puntini = giostra.locator('.giostra-puntini button');
+    await expect(puntini.nth(0)).toHaveAttribute('aria-current', 'true');
+
+    await giostra.getByRole('button', { name: 'Recensione successiva' }).click();
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Chiara B.');
+    await expect(puntini.nth(1)).toHaveAttribute('aria-current', 'true');
+    await expect(puntini.nth(0)).not.toHaveAttribute('aria-current', 'true');
+    expect(await misura()).toEqual(prima);
+
+    await puntini.nth(3).click();
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Gianluca C.');
+    expect(await misura()).toEqual(prima);
+    // dall'ultima si torna alla prima
+    await giostra.getByRole('button', { name: 'Recensione successiva' }).click();
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
+    await giostra.getByRole('button', { name: 'Recensione precedente' }).click();
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Gianluca C.');
+
+    // tastiera: con il fuoco sulle recensioni
+    await giostra.getByRole('button', { name: 'Recensione precedente' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
+    await page.keyboard.press('ArrowLeft');
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Gianluca C.');
+
+    // dito: uno scorrimento verso sinistra porta alla successiva
+    await page.locator('.giostra-schede').evaluate(el => {
+      const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 });
+      el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(300)], changedTouches: [t(300)], bubbles: true }));
+      el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(150)], bubbles: true }));
+    });
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
+    expect(await misura()).toEqual(prima);
+
+    // computer: frecce ai lati, centrate sulla scheda, puntini sotto, poi il link.
+    // telefono: freccia, puntini, freccia sulla stessa riga sotto la scheda, poi il link.
+    const pos = await page.evaluate(() => {
+      const r = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+      const s = r('.giostra .scheda.corrente'), p = r('.giostra-prec'), n = r('.giostra-succ'), d = r('.giostra-puntini'), l = r('.recensioni-tutte a');
+      const mezzo = (b: DOMRect) => (b.top + b.bottom) / 2;
+      return { s: mezzo(s), p: mezzo(p), n: mezzo(n), d: mezzo(d), sotto: s.bottom, dTop: d.top, lTop: l.top, dBottom: d.bottom, pBottom: p.bottom,
+        pRight: p.right, nLeft: n.left, dLeft: d.left, dRight: d.right, sLeft: s.left, sRight: s.right, lato: p.width, dentro: p.left >= 0 && n.right <= innerWidth };
+    });
+    expect(pos.dentro).toBe(true);
+    if (info.project.name === 'mobile') {
+      expect(pos.lato).toBeGreaterThanOrEqual(44);
+      expect(pos.p).toBeGreaterThan(pos.sotto);
+      expect(Math.abs(pos.p - pos.d)).toBeLessThan(1);
+      expect(Math.abs(pos.n - pos.d)).toBeLessThan(1);
+      expect(pos.pRight).toBeLessThan(pos.dLeft);
+      expect(pos.nLeft).toBeGreaterThan(pos.dRight);
+      expect(pos.lTop).toBeGreaterThan(pos.pBottom);
+    } else {
+      expect(Math.abs(pos.p - pos.s)).toBeLessThan(1);
+      expect(Math.abs(pos.n - pos.s)).toBeLessThan(1);
+      expect(pos.pRight).toBeGreaterThan(pos.sLeft - 1); // a cavallo del bordo
+      expect(pos.nLeft).toBeLessThan(pos.sRight + 1);
+      expect(pos.dTop).toBeGreaterThan(pos.sotto);
+      expect(pos.lTop).toBeGreaterThan(pos.dBottom);
+    }
+  });
+
+  test('la "G" è il file ufficiale di Google, senza modifiche', async ({ request }) => {
+    // https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg, scaricato il 26/12/2026
+    const res = await request.get('/images/google-g.svg');
+    expect(res.status()).toBe(200);
+    const { createHash } = await import('node:crypto');
+    expect(createHash('sha256').update(await res.body()).digest('hex')).toBe('ed9087d76cdc6d1c53698f6068f79872e77e87c8d012c0cfdad13b05b6ccb37c');
+  });
+
+  test('non scorre da sola', async ({ page, issues }) => {
+    await openPageFrozen(page, '/');
+    await page.clock.runFor(60_000);
+    await expect(corrente(page).locator('.scheda-nome')).toHaveText('Giulia B.');
+  });
+
+  test('senza JavaScript si vedono tutte e quattro, una sotto l\'altra, senza frecce', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+    await page.goto('/');
+    const schede = page.locator('.giostra .scheda');
+    await expect(schede).toHaveCount(4);
+    for (const sc of await schede.all()) await expect(sc).toBeVisible();
+    const tops = await schede.evaluateAll(es => es.map(e => e.getBoundingClientRect().top));
+    expect(tops).toEqual([...tops].sort((a, b) => a - b));
+    expect(new Set(tops).size).toBe(4);
+    await expect(page.locator('.giostra-freccia')).toHaveCount(2);
+    await expect(page.locator('.giostra-freccia:visible, .giostra-puntini:visible')).toHaveCount(0);
+    await expect(page.locator('.recensioni-tutte a')).toBeVisible();
+    await ctx.close();
   });
 });
 
