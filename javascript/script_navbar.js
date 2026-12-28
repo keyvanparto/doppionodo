@@ -23,16 +23,16 @@
   }
 
   var voce = function(hash) { return link.filter(function(a) { return a.hash === hash && percorso(a) === "/"; })[0]; };
+  // Restauro, Lavaggio e Chi siamo portano alla loro pagina, ma nella home la sezione le accende lo stesso
+  var pagina = function(p) { return link.filter(function(a) { return !a.hash && percorso(a) === p; })[0]; };
   var sezioni = [
     ["tappeti", "#galleria"],
-    ["restauro", "#restauro"],
-    ["lavaggio", "#lavaggio"],
-    ["chi-siamo", "#chi-siamo"],
+    ["restauro", "/restauro"],
+    ["lavaggio", "/lavaggio"],
+    ["chi-siamo", "/chi-siamo"],
     ["dove_siamo", "#dove_siamo"]
-  ].map(function(s) { return { el: document.getElementById(s[0]), link: voce(s[1]) || null }; })
+  ].map(function(s) { return { el: document.getElementById(s[0]), link: (s[1][0] === "#" ? voce(s[1]) : pagina(s[1])) || null }; })
    .filter(function(s) { return s.el; });
-  // "Chi siamo" porta a un'altra pagina, ma nella home la sezione breve la accende lo stesso
-  sezioni.forEach(function(s) { if (s.el.id === "chi-siamo") s.link = document.getElementById("link-chi-siamo"); });
   var contatti = voce("#contatti");
   var daContatti = window.location.hash === "#contatti";
 

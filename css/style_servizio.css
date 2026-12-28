@@ -356,10 +356,6 @@
   margin-bottom: 4px;
 }
 
-.servizio-passi .da-completare {
-  grid-column: 2;
-}
-
 @media (max-width: 600px) {
   .servizio-passi li {
     grid-template-columns: 48px 1fr;
@@ -514,20 +510,6 @@
   margin-top: 56px !important;
 }
 
-/* SOLO PER LA BOZZA: segnaposto dei testi da scrivere con la famiglia.
-   Prima della pubblicazione non deve restarne nessuno (c'è un test). */
-.da-completare {
-  display: block;
-  background: #fff3a8;
-  border: 1px dashed #b38f00;
-  border-radius: 4px;
-  padding: 6px 10px;
-  margin: 8px 0;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.2rem !important;
-  font-style: italic;
-  text-align: left;
-}
 
 /* con 5 elementi (riquadri o passaggi): righe da 3, l'ultima centrata, invece di uno da solo */
 .servizio-riquadri:has(> li:nth-child(5):last-child) {

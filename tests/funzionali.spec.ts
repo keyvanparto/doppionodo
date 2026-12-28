@@ -98,10 +98,10 @@ test.describe('Navigazione', () => {
     expect(box.y).toBe(80);
     expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
     await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
-    await menu.getByRole('link', { name: 'Restauro' }).click();
+    await menu.getByRole('link', { name: 'Dove siamo' }).click();
     await expect(page.locator('#click')).not.toBeChecked();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#restauro')).toBeInViewport();
+    await expect(page.locator('#dove_siamo')).toBeInViewport();
   });
 
   test('"Chi siamo" nel menu apre la pagina della storia', async ({ page, issues, isMobile }) => {
@@ -115,9 +115,9 @@ test.describe('Navigazione', () => {
   test('dalla pagina Chi siamo il logo e le voci del menu tornano alla home', async ({ page, issues, isMobile }) => {
     await openPage(page, '/chi-siamo.html');
     if (isMobile) await page.locator('label.menu-btn i').click();
-    await page.locator('nav ul').getByRole('link', { name: 'Restauro' }).click();
-    await expect(page).toHaveURL(/:\d+\/#restauro$/);
-    await expect(page.locator('#restauro')).toBeInViewport();
+    await page.locator('nav ul').getByRole('link', { name: 'Tappeti' }).click();
+    await expect(page).toHaveURL(/:\d+\/#galleria$/);
+    await expect(page.locator('#galleria')).toBeInViewport();
     await openPage(page, '/chi-siamo.html');
     await page.locator('nav .logo a').click();
     await expect(page).toHaveURL(/:\d+\/$/);
@@ -126,10 +126,25 @@ test.describe('Navigazione', () => {
   test('dalla policy si torna alle sezioni della home', async ({ page, issues, isMobile }) => {
     await openPage(page, '/policy.html');
     if (isMobile) await page.locator('label.menu-btn i').click();
-    await page.locator('nav ul').getByRole('link', { name: 'Lavaggio' }).click();
-    await expect(page).toHaveURL(/:\d+\/#lavaggio$/);
-    await expect(page.locator('#lavaggio')).toBeInViewport();
+    await page.locator('nav ul').getByRole('link', { name: 'Dove siamo' }).click();
+    await expect(page).toHaveURL(/:\d+\/#dove_siamo$/);
+    await expect(page.locator('#dove_siamo')).toBeInViewport();
   });
+
+  // Restauro e Lavaggio hanno una pagina loro: menu e footer ci portano da tutto il sito
+  for (const path of ['/', '/chi-siamo.html', '/policy.html', '/restauro', '/lavaggio']) {
+    test(`${path}: Restauro e Lavaggio aprono la pagina dedicata, dal menu e dal footer`, async ({ page, issues, isMobile }) => {
+      for (const [name, url, h1] of [['Restauro', '/restauro', 'Restauro di tappeti persiani e antichi a Genova'], ['Lavaggio', '/lavaggio', 'Lavaggio di tappeti a Genova']]) {
+        await openPage(page, path);
+        await expect(page.locator('footer').getByRole('link', { name, exact: true })).toHaveAttribute('href', url);
+        if (isMobile) await page.locator('label.menu-btn i').click();
+        await page.locator('nav ul').getByRole('link', { name, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`:\\d+${url}$`));
+        await expect(page.locator('h1')).toHaveText(h1);
+        await expect(page.locator('nav ul a.active')).toHaveText([name]);
+      }
+    });
+  }
 });
 
 test('su mobile il menu chiuso non copre il bordo sinistro dello schermo', async ({ page, issues, isMobile }) => {
@@ -694,7 +709,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     }, id).catch(() => 'pagina in caricamento'), { message: `#${id} appena sotto la navbar`, timeout: 10_000 }).toBe('ok');
   }
 
-  for (const [name, id] of [['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
+  for (const [name, id] of [['Tappeti', 'galleria'], ['Dove siamo', 'dove_siamo'], ['Contatti', 'contatti']]) {
     test(`menu: "${name}"`, async ({ page, issues, isMobile }) => {
       await openPage(page, '/index.html');
       if (isMobile) await page.locator('label.menu-btn i').click();
@@ -703,7 +718,7 @@ test.describe('Ancore: la navbar fissa non copre mai il titolo', () => {
     });
   }
 
-  for (const [name, id] of [['Tappeti', 'galleria'], ['Restauro', 'restauro'], ['Lavaggio', 'lavaggio'], ['Dove siamo', 'dove_siamo']]) {
+  for (const [name, id] of [['Tappeti', 'galleria'], ['Dove siamo', 'dove_siamo']]) {
     test(`footer: "${name}"`, async ({ page, issues }) => {
       await openPage(page, '/');
       await page.locator('footer').getByRole('link', { name, exact: true }).click();
