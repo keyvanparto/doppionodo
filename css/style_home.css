@@ -593,7 +593,7 @@ hr { display: block; height: 30px;
   cursor: zoom-in;
   transition: transform .25s;
 }
-/* sette tappeti: quattro e tre, larghi come quelli del gruppo sopra */
+/* otto tappeti: due righe da quattro, larghi come quelli del gruppo sopra */
 .galleria-sette {
   padding: 0 10%;
 }
