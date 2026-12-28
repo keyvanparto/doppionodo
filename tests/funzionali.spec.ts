@@ -3,7 +3,7 @@
 import { test, expect, openPage, openPageFrozen } from './fixtures';
 import type { Page } from '@playwright/test';
 
-const PAGES = ['/', '/index.html', '/policy.html', '/chi-siamo.html'];
+const PAGES = ['/', '/index.html', '/policy.html', '/chi-siamo.html', '/restauro', '/lavaggio'];
 
 // Link interni rotti noti: se ne trovi uno che non puoi correggere subito, aggiungilo qui.
 const KNOWN_BROKEN_LINKS: string[] = [];
@@ -50,7 +50,7 @@ test.describe('Contenuti essenziali', () => {
 });
 
 test.describe('Link', () => {
-  for (const path of ['/', '/policy.html', '/chi-siamo.html']) {
+  for (const path of ['/', '/policy.html', '/chi-siamo.html', '/restauro', '/lavaggio']) {
     test(`${path}: tutti i link interni portano a una pagina e a una sezione esistenti`, async ({ page, issues, request }) => {
       await openPage(page, path);
       const hrefs = await page.locator('a[href]').evaluateAll(as => as.map(a => a.getAttribute('href')!));
@@ -241,7 +241,7 @@ test.describe('Carosello', () => {
     await openPage(page, '/');
     const testo = page.locator('#carouselExampleFade .hero-testo');
     await expect(testo.locator('h1')).toHaveText('Tappeti persiani e caucasici a Genova');
-    await expect(testo).toContainText("via Ippolito d'Aste 26/R");
+    await expect(testo).toContainText("Via Ippolito d'Aste 26/R");
     await expect(testo).toContainText('Anche su appuntamento');
     await expect(testo.getByRole('link', { name: 'Chiama' })).toHaveAttribute('href', 'tel:+393472603538');
     await expect(testo.getByRole('link', { name: 'Come arrivare' })).toHaveAttribute('href', 'https://maps.app.goo.gl/56WNiNqkpHKAGqkCA');
@@ -324,6 +324,44 @@ test.describe('Residui del progetto universitario', () => {
     });
   }
 });
+
+// Pagine dei servizi. Sono BOZZE finché hanno segnaposto gialli (.da-completare): non vanno pubblicate.
+const SERVIZI = [
+  { path: '/restauro', voce: 'Restauro', titolo: 'Restauro tappeti persiani e antichi a Genova | Doppio Nodo', h1: 'Restauro di tappeti persiani e antichi a Genova', link: /Scopri come funziona il restauro/ },
+  { path: '/lavaggio', voce: 'Lavaggio', titolo: 'Lavaggio tappeti a Genova: persiani, antichi e moderni | Doppio Nodo', h1: 'Lavaggio di tappeti a Genova', link: /Scopri come funziona il lavaggio/ },
+];
+
+for (const s of SERVIZI) {
+  test.describe(`Pagina ${s.voce}`, () => {
+    test('ha titolo, h1, canonical e dati strutturati del servizio', async ({ page, issues }) => {
+      await openPage(page, s.path);
+      await expect(page).toHaveTitle(s.titolo);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveText(s.h1);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://doppionodotappeti.it${s.path}`);
+      const jsonld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      expect(jsonld['@graph'].map((n: { '@type': string }) => n['@type'])).toEqual(['Service', 'BreadcrumbList']);
+    });
+
+    test('la home porta alla pagina', async ({ page, issues }) => {
+      await openPage(page, '/');
+      await page.getByRole('link', { name: s.link }).click();
+      await expect(page).toHaveURL(new RegExp(`${s.path}$`));
+      await expect(page.locator('h1')).toHaveText(s.h1);
+    });
+
+    test('nel menu della pagina la voce è evidenziata', async ({ page, issues }) => {
+      await openPage(page, s.path);
+      await expect(page.locator('nav ul a.active')).toHaveText([s.voce]);
+    });
+
+    // Nessun segnaposto giallo (.da-completare): la pagina è pubblicata ed è in sitemap.xml.
+    test('non ci sono testi da completare', async ({ page, issues }) => {
+      await openPage(page, s.path);
+      await expect(page.locator('.da-completare')).toHaveCount(0, { timeout: 1000 });
+    });
+  });
+}
 
 test.describe('Dove siamo e contatti', () => {
   test('la home mostra indirizzo, orari e contatti cliccabili', async ({ page, issues }) => {
@@ -468,7 +506,7 @@ test.describe('Indicizzazione', () => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const locs = [...(await res.text()).matchAll(/<loc>(.+?)<\/loc>/g)].map(m => m[1]);
-    expect(locs.sort()).toEqual(['https://doppionodotappeti.it/', 'https://doppionodotappeti.it/chi-siamo.html', 'https://doppionodotappeti.it/policy.html']);
+    expect(locs.sort()).toEqual(['https://doppionodotappeti.it/', 'https://doppionodotappeti.it/chi-siamo.html', 'https://doppionodotappeti.it/lavaggio', 'https://doppionodotappeti.it/policy.html', 'https://doppionodotappeti.it/restauro']);
     for (const loc of locs) {
       const r = await request.get(new URL(loc).pathname);
       expect(r.status(), loc).toBe(200);

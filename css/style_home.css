@@ -196,14 +196,34 @@ hr { display: block; height: 30px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .8);
 }
 
+/* sotto il titolo: gli anni in corsivo, poi le due cose che servono a chi passa,
+   dove siamo e quando, raccolte dietro un filo sabbia */
 .hero-sotto {
   font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-style: italic;
+}
+
+.hero-info {
+  margin-top: 18px;
+  padding-left: 16px;
+  border-left: 2px solid #c9b38c;
+  font-family: 'Cormorant Garamond', serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .95), 0 1px 14px rgba(0, 0, 0, .8);
+}
+
+.hero-indirizzo {
+  display: block;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+  line-height: 1.25;
 }
 
 .hero-orari {
+  display: block;
   font-size: clamp(1.1rem, 1.5vw, 1.35rem);
   line-height: 1.35;
-  margin-top: 10px;
+  margin-top: 4px;
+  font-variant-numeric: lining-nums;
 }
 
 .hero-pulsanti {
@@ -504,6 +524,19 @@ hr { display: block; height: 30px;
     width: 100%;
     max-width: 560px;
   }
+}
+
+.link-servizio {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.link-servizio a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5em;
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 
@@ -990,6 +1023,16 @@ h2.titolo-principale-sezione::after,
 .prima-dopo-home {
   max-width: 1200px;
   margin: 40px auto 0 !important;
+}
+
+.link-servizio {
+  margin-top: 28px;
+}
+
+.link-servizio a {
+  text-decoration-color: var(--filo);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
 }
 
 /* --- Dove siamo: sfondo bianco come il resto della pagina --- */
