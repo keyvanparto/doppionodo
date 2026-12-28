@@ -219,6 +219,28 @@
   }
 }
 
+/* Foto verticali: restano affiancate anche sul telefono */
+@media (max-width: 760px) {
+  .prima-dopo.prima-dopo-affiancate {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .prima-dopo-affiancate figcaption {
+    top: 10px;
+    left: 10px;
+    padding: 4px 12px;
+    font-size: 1.1rem;
+  }
+}
+
+.prima-dopo-nota {
+  margin: 12px 0 0;
+  color: var(--etichetta, #7a6a55);
+  font-size: 1.05rem;
+  font-style: italic;
+  text-align: center;
+}
+
 /* --- Una foto larga come apertura (pagina Lavaggio) --- */
 .servizio-foto {
   margin: 64px 0 0;
