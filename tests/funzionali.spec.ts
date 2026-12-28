@@ -257,6 +257,19 @@ test.describe('Carosello', () => {
   });
 });
 
+// Con un limite di altezza troppo basso, nelle finestre alte restava una striscia bianca sotto la foto.
+test.describe('Prima schermata a tutta altezza', () => {
+  for (const [width, height] of [[1440, 900], [1822, 993], [1920, 1080], [2560, 1300]]) {
+    test(`la foto arriva in fondo a ${width}×${height}`, async ({ page, issues, isMobile }) => {
+      test.skip(isMobile, 'finestre da computer');
+      await page.setViewportSize({ width, height });
+      await openPage(page, '/');
+      const fondo = await page.locator('.carousel-item.active img').evaluate(el => el.getBoundingClientRect().bottom);
+      expect(Math.abs(fondo - height)).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
 test.describe('Immagini', () => {
   for (const path of PAGES) {
     test(`${path}: tutte le immagini si caricano e hanno un testo alternativo`, async ({ page, issues }) => {
