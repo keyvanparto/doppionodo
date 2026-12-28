@@ -1212,7 +1212,7 @@ test.describe('Pagina Chi siamo', () => {
     await expect(page.locator('h1')).toHaveText('Chi siamo');
     const storia = page.locator('main.storia');
     for (const frase of ['Doppio Nodo nasce dal sogno di un bambino.', 'stringe amicizia con i mercanti e gli artigiani del posto',
-      'Ali apre il suo negozio', "da più di trent'anni un punto di riferimento a Genova", 'Raccontano una storia.',
+      'Ali apre il suo negozio', "da più di trentacinque anni un punto di riferimento a Genova", 'Raccontano una storia.',
       'una piccola, ma importante parte dei vostri ricordi.']) await expect(storia).toContainText(frase);
     expect(await storia.locator('img').evaluateAll(i => i.map(x => x.getAttribute('alt')))).toEqual(ALT);
     // ordine: frase d'apertura, sogno, paragrafo sui bazar, bazar, il resto della storia, negozio in fondo
