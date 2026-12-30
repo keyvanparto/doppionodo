@@ -164,3 +164,50 @@ body {
     margin-bottom: 32px !important;
   }
 }
+
+/* --- Movimento leggero, come nella home: le parti compaiono salendo appena quando ci si arriva
+   (la classe .rivela la mette script_chi_siamo.js; con "riduci animazioni" non c'è) --- */
+
+/* Prima schermata: all'apertura titolo, prima frase e prima illustrazione compaiono insieme.
+   È un'animazione CSS e non lo script, così non si vedono per un istante prima di sparire. */
+@media (prefers-reduced-motion: no-preference) {
+  .storia h1,
+  .storia > p.apertura,
+  .storia > p.apertura + .ill .illustrazione {
+    animation: compari 0.4s ease both;
+  }
+}
+
+/* Su telefoni, tablet e finestre molto alte anche il primo paragrafo è già nella prima schermata. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px), (prefers-reduced-motion: no-preference) and (min-height: 1100px) {
+  .storia > p.apertura + .ill + p {
+    animation: compari 0.4s ease both;
+  }
+}
+
+@keyframes compari {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.rivela {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* la transizione sta solo qui: se lo script arriva tardi, le parti si nascondono subito, senza sfumare via */
+.rivela.visibile {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rivela {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -829,6 +829,44 @@ test.describe('Movimento leggero', () => {
     expect(await page.locator('.rivela').count()).toBe(0);
     await expect(page.locator('footer .fn-col').first()).toHaveCSS('opacity', '1');
   });
+
+  test('Chi siamo: tutto compare in dissolvenza, la prima schermata insieme e il resto scorrendo', async ({ page, issues }) => {
+    await openPage(page, '/chi-siamo.html');
+    for (const parte of ['.storia h1', '.apertura', '.ill >> nth=0 >> img']) {
+      const e = page.locator(parte);
+      await expect(e).toHaveCSS('animation-name', 'compari');
+      await expect(e).toHaveCSS('animation-duration', '0.4s');
+      await expect(e).toHaveCSS('animation-delay', '0s');
+      await expect(e).toHaveCSS('opacity', '1'); // alla fine è visibile
+    }
+    // sul telefono anche il primo paragrafo è nella prima schermata: compare insieme al resto, via CSS e non via script
+    const primo = page.locator('.apertura + .ill + p');
+    if (page.viewportSize()!.width < 900) {
+      await expect(primo).toHaveCSS('animation-name', 'compari');
+      await expect(primo).not.toHaveClass(/rivela/);
+    } else {
+      await expect(primo).toHaveClass(/rivela/);
+    }
+    // si anima l'immagine, mai la <figure>: altrimenti durante la dissolvenza si vede un rettangolo bianco
+    expect(await page.locator('.ill.rivela').count()).toBe(0);
+    const ultima = page.locator('.illustrazione').last();
+    await expect(ultima).toHaveClass(/rivela/);
+    await expect(ultima).toHaveCSS('opacity', '0');
+    // scorrendo fino in fondo, tutto diventa visibile
+    for (const parte of await page.locator('.rivela').all()) {
+      await parte.scrollIntoViewIfNeeded();
+      await expect(parte).toHaveCSS('opacity', '1');
+    }
+    await expect(ultima).toHaveCSS('transition-duration', '0.4s, 0.4s');
+  });
+
+  test('Chi siamo: con "riduci movimento" tutto è subito visibile e fermo', async ({ page, issues }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openPage(page, '/chi-siamo.html');
+    expect(await page.locator('.rivela').count()).toBe(0);
+    await expect(page.locator('.illustrazione').last()).toHaveCSS('opacity', '1');
+    await expect(page.locator('.storia h1')).toHaveCSS('animation-name', 'none');
+  });
 });
 
 test.describe('Footer', () => {
